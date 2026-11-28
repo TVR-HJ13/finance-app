@@ -8,12 +8,19 @@
 <meta name="apple-mobile-web-app-title" content="Finances">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Finances</title>
+<script>
+try {
+  var storedTheme = localStorage.getItem("finance_app_theme");
+  if (storedTheme === "light" || storedTheme === "dark") document.documentElement.setAttribute("data-theme", storedTheme);
+} catch (e) {}
+</script>
 <style>
-:root{color-scheme:light dark;--bg:#f3f5f9;--card:#ffffff;--text:#0f172a;--muted:#64748b;--line:#e5e9f0;--accent:#2563eb;--good:#15803d;--bad:#dc2626}
-@media (prefers-color-scheme:dark){:root{--bg:#0b1120;--card:#131c31;--text:#e6eaf3;--muted:#8d99b0;--line:#22304a;--accent:#6b97ff;--good:#34d399;--bad:#f87171}}
+:root{color-scheme:light;--bg:#f3f5fa;--card:#ffffff;--text:#0f1b33;--muted:#5d6a80;--line:#e1e6ef;--accent:#2a5bd7;--good:#0f8a5f;--bad:#d1362b;--shadow:0 1px 2px rgba(15,27,51,.05),0 10px 24px -14px rgba(15,27,51,.16)}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0b1120;--card:#131c31;--text:#e6eaf3;--muted:#8d99b0;--line:#22304a;--accent:#6b97ff;--good:#34d399;--bad:#f87171;--shadow:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0b1120;--card:#131c31;--text:#e6eaf3;--muted:#8d99b0;--line:#22304a;--accent:#6b97ff;--good:#34d399;--bad:#f87171;--shadow:none}}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
-body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;transition:background-color .25s,color .25s}
 button,input,select{font:inherit}
 button{transition:background-color .2s,color .2s,border-color .2s,transform .12s,opacity .2s}
 button:active:not(:disabled){transform:scale(.97)}
@@ -23,7 +30,7 @@ button:active:not(:disabled){transform:scale(.97)}
 .pos{color:var(--good)}
 .neg{color:var(--bad)}
 .ico{width:20px;height:20px;flex-shrink:0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;transition:border-color .25s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);transition:border-color .25s,background-color .25s}
 .card h2{margin:0 0 6px;font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .app{display:flex;min-height:100vh}
 .sidebar{display:none;width:230px;flex-shrink:0;padding:28px 16px;border-right:1px solid var(--line);position:sticky;top:0;height:100vh}
@@ -57,11 +64,15 @@ button:active:not(:disabled){transform:scale(.97)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .chip{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:99px;padding:7px 14px;font-weight:600;font-size:14px;cursor:pointer}
 .chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
-.filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.filter-grid label{display:block;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
-.filter-grid input,.filter-grid select{display:block;width:100%;margin-top:6px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font-size:16px}
+.filter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.filter-grid .span2{grid-column:1/-1}
+.filter-grid label{display:block;min-width:0;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.filter-grid input,.filter-grid select{display:block;width:100%;min-width:0;height:46px;margin-top:6px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background-color:var(--bg);color:var(--text);font-size:16px;text-align:left;-webkit-appearance:none;appearance:none}
+.filter-grid select{padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238d99b0' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.filter-grid input[type="date"]::-webkit-date-and-time-value{text-align:left}
+.date-row{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow)}
 .stat .k{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .stat .v{font-size:22px;font-weight:800;margin-top:4px}
 .dayhead{margin:16px 0 2px;font-size:13px;font-weight:700;color:var(--muted)}
@@ -70,10 +81,13 @@ button:active:not(:disabled){transform:scale(.97)}
 .cat .meta{display:flex;justify-content:space-between;gap:12px;font-weight:600}
 .cat .bar{margin:8px 0 6px}
 .delta{font-size:12px;font-weight:700}
-.seg-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.seg-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .seg button{border:0;background:var(--bg);color:var(--text);padding:8px 16px;font-weight:600;cursor:pointer}
 .seg button.active{background:var(--accent);color:#fff}
+.seg.full{display:flex;width:100%}
+.seg.full button{flex:1;padding:10px 8px}
+.settings-head{margin-bottom:16px}
 .legend{display:flex;gap:16px;margin-top:10px;font-size:13px;color:var(--muted)}
 .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
 .bud-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:2px}
@@ -119,9 +133,15 @@ main>section.entering{animation:viewIn .3s ease both}
 .ghost:hover{border-color:var(--accent)}
 .danger:hover:not(:disabled){border-color:var(--bad)}
 .primary:hover:not(:disabled){opacity:.92}
+.seg button:not(.active):hover{color:var(--accent)}
 .card:hover{border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
+@media (min-width:700px){
+.filter-grid{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.filter-grid .span2{grid-column:auto}
+.date-row{max-width:440px}
+}
 @media (min-width:900px){.sidebar{display:block}.tabbar{display:none}.main{padding:32px 40px 48px}}
 </style>
 </head>
@@ -162,7 +182,7 @@ main>section.entering{animation:viewIn .3s ease both}
       <button data-view="transactions"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>Transactions</button>
       <button data-view="statistics"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 20V11M12 20V4M18 20v-6"/><path d="M3 20h18"/></svg>Statistics</button>
       <button data-view="budget"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Budget</button>
-      <button data-view="devices"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="14" height="10" rx="2"/><path d="M6 18h6M9 14v4"/><rect x="18" y="8" width="4" height="12" rx="1.5"/></svg>Devices</button>
+      <button data-view="settings"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3"/><circle cx="15" cy="6" r="2"/><path d="M4 12h3M11 12h9"/><circle cx="9" cy="12" r="2"/><path d="M4 18h11M19 18h1"/><circle cx="17" cy="18" r="2"/></svg>Settings</button>
     </nav>
   </aside>
 
@@ -196,13 +216,16 @@ main>section.entering{animation:viewIn .3s ease both}
           <button class="chip" data-preset="30days">Last 30 days</button>
           <button class="chip" data-preset="year">This year</button>
           <button class="chip" data-preset="all">All time</button>
+          <button class="chip" data-preset="custom">Custom</button>
         </div>
         <div class="filter-grid">
-          <label>From<input id="fFrom" type="date"></label>
-          <label>To<input id="fTo" type="date"></label>
+          <div id="fDates" class="date-row hidden">
+            <label>From<input id="fFrom" type="date"></label>
+            <label>To<input id="fTo" type="date"></label>
+          </div>
           <label>Type<select id="fType"></select></label>
           <label>Account<select id="fAccount"></select></label>
-          <label>Category<select id="fCategory"></select></label>
+          <label class="span2">Category<select id="fCategory"></select></label>
         </div>
       </div>
 
@@ -227,6 +250,16 @@ main>section.entering{animation:viewIn .3s ease both}
           <button class="chip" data-preset="30days">Last 30 days</button>
           <button class="chip" data-preset="year">This year</button>
           <button class="chip" data-preset="all">All time</button>
+          <button class="chip" data-preset="custom">Custom</button>
+        </div>
+        <div class="filter-grid">
+          <div id="sDates" class="date-row hidden">
+            <label>From<input id="sFrom" type="date"></label>
+            <label>To<input id="sTo" type="date"></label>
+          </div>
+          <label>Type<select id="sType"></select></label>
+          <label>Account<select id="sAccount"></select></label>
+          <label class="span2">Category<select id="sCategory"></select></label>
         </div>
         <div class="seg-row">
           <span class="muted small">Group by</span>
@@ -280,25 +313,54 @@ main>section.entering{animation:viewIn .3s ease both}
       <p id="budNote" class="muted small"></p>
     </section>
 
-    <section id="view-devices" class="hidden">
-      <div class="grid">
-        <div class="card">
-          <h2>Linked devices</h2>
-          <p id="devNote" class="muted small" style="margin:0 0 6px"></p>
-          <div id="deviceList"></div>
+    <section id="view-settings" class="hidden">
+      <div class="settings-head">
+        <div id="setSeg" class="seg full">
+          <button data-set="devices" class="active">Devices</button>
+          <button data-set="security">Security</button>
+          <button data-set="appearance">Appearance</button>
         </div>
-        <div id="pairCard" class="card hidden">
-          <h2>Link a new device</h2>
-          <p class="muted small" style="margin:0">Create a one-time code and enter it on the new device. It works once and expires in 5 minutes.</p>
-          <div id="pairBox"></div>
-          <button id="pairBtn" class="primary">Create code</button>
+      </div>
+
+      <div id="set-devices">
+        <div class="grid">
+          <div class="card">
+            <h2>Linked devices</h2>
+            <p id="devNote" class="muted small" style="margin:0 0 6px"></p>
+            <div id="deviceList"></div>
+          </div>
+          <div id="pairCard" class="card hidden">
+            <h2>Link a new device</h2>
+            <p class="muted small" style="margin:0">Create a one-time code and enter it on the new device. It works once and expires in 5 minutes.</p>
+            <div id="pairBox"></div>
+            <button id="pairBtn" class="primary">Create code</button>
+          </div>
         </div>
-        <div class="card">
-          <h2>Lock this device</h2>
-          <p id="lockInfo" class="muted small" style="margin:0"></p>
-          <button id="lockToggle" class="primary">Turn on lock</button>
-          <button id="lockNowBtn" class="ghost hidden" style="width:100%;margin-top:10px">Lock now</button>
-          <p id="lockStatus" class="error"></p>
+      </div>
+
+      <div id="set-security" class="hidden">
+        <div class="grid">
+          <div class="card">
+            <h2>Lock this device</h2>
+            <p id="lockInfo" class="muted small" style="margin:0"></p>
+            <button id="lockToggle" class="primary">Turn on lock</button>
+            <button id="lockNowBtn" class="ghost hidden" style="width:100%;margin-top:10px">Lock now</button>
+            <p id="lockStatus" class="error"></p>
+          </div>
+        </div>
+      </div>
+
+      <div id="set-appearance" class="hidden">
+        <div class="grid">
+          <div class="card">
+            <h2>Appearance</h2>
+            <p class="muted small" style="margin:0 0 14px">Choose how the app looks on this device. Device follows the setting of your Mac or iPhone.</p>
+            <div id="themeSeg" class="seg full">
+              <button data-theme="light">Light</button>
+              <button data-theme="dark">Dark</button>
+              <button data-theme="device">Device</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -311,7 +373,7 @@ main>section.entering{animation:viewIn .3s ease both}
     <button data-view="transactions"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>Transactions</button>
     <button data-view="statistics"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 20V11M12 20V4M18 20v-6"/><path d="M3 20h18"/></svg>Statistics</button>
     <button data-view="budget"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Budget</button>
-    <button data-view="devices"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="14" height="10" rx="2"/><path d="M6 18h6M9 14v4"/><rect x="18" y="8" width="4" height="12" rx="1.5"/></svg>Devices</button>
+    <button data-view="settings"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3"/><circle cx="15" cy="6" r="2"/><path d="M4 12h3M11 12h9"/><circle cx="9" cy="12" r="2"/><path d="M4 18h11M19 18h1"/><circle cx="17" cy="18" r="2"/></svg>Settings</button>
   </nav>
 </div>
 
@@ -321,12 +383,14 @@ var KEY_KEY = "finance_app_key";
 var KEY_TOKEN = "finance_app_token";
 var KEY_DEVICE = "finance_app_device";
 var KEY_LOCK = "finance_app_lock";
+var KEY_THEME = "finance_app_theme";
 var LOCK_AFTER_HIDDEN = 60000;
 var IDLE_LOCK = 300000;
 var CARD_NAME = "didi credit card";
-var VIEWS = ["home", "transactions", "statistics", "budget", "devices"];
-var TITLES = { home: "Home", transactions: "Transactions", statistics: "Statistics", budget: "Budget", devices: "Devices" };
+var VIEWS = ["home", "transactions", "statistics", "budget", "settings"];
+var TITLES = { home: "Home", transactions: "Transactions", statistics: "Statistics", budget: "Budget", settings: "Settings" };
 var TYPE_OPTIONS = [["all", "All types"], ["debt payment", "Debt payment"], ["expense", "Expense"], ["income", "Income"], ["transfer", "Transfer"]];
+var SETTING_TABS = ["devices", "security", "appearance"];
 var state = null;
 var filtersReady = false;
 var stat = { preset: "month", group: "day" };
@@ -339,6 +403,7 @@ var locked = false;
 var lastActivity = Date.now();
 var hiddenAt = 0;
 var currentView = "home";
+var settingsTab = "devices";
 var reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
 function $(id) {
@@ -445,6 +510,23 @@ function setSetting(name, value) {
   try {
     localStorage.setItem(name, value);
   } catch (e) {}
+}
+
+function themePref() {
+  var t = getSetting(KEY_THEME);
+  return t === "light" || t === "dark" ? t : "device";
+}
+
+function applyTheme(t) {
+  if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+  else document.documentElement.removeAttribute("data-theme");
+}
+
+function renderTheme() {
+  var t = themePref();
+  document.querySelectorAll("#themeSeg button").forEach(function (b) {
+    b.classList.toggle("active", b.dataset.theme === t);
+  });
 }
 
 function playEnter(name) {
@@ -627,6 +709,23 @@ function forgetDevice(message) {
   showSetup(message);
 }
 
+function paintSettingsTab() {
+  SETTING_TABS.forEach(function (t) {
+    $("set-" + t).classList.toggle("hidden", t !== settingsTab);
+  });
+  document.querySelectorAll("#setSeg button").forEach(function (b) {
+    b.classList.toggle("active", b.dataset.set === settingsTab);
+  });
+  if (settingsTab === "security") renderSecurity();
+  if (settingsTab === "appearance") renderTheme();
+}
+
+function showSettingsTab(name) {
+  settingsTab = name;
+  paintSettingsTab();
+  if (state) playEnter("settings");
+}
+
 function showView(name) {
   currentView = name;
   VIEWS.forEach(function (v) {
@@ -639,8 +738,10 @@ function showView(name) {
   window.scrollTo(0, 0);
   if (name === "statistics" && state) renderStatistics();
   if (name === "budget" && state) renderBudget();
-  if (name === "devices") {
+  if (name === "settings") {
+    paintSettingsTab();
     renderSecurity();
+    renderTheme();
     if (getSetting(KEY_TOKEN)) loadDevices();
   }
   if (state) playEnter(name);
@@ -856,6 +957,38 @@ function fillSelect(id, options, allLabel) {
   el.value = options.indexOf(current) !== -1 ? current : "all";
 }
 
+function presetRange(name) {
+  var now = new Date();
+  var today = startOfDay(now);
+  var y = now.getFullYear();
+  var m = now.getMonth();
+  if (name === "lastmonth") return { from: new Date(y, m - 1, 1), to: endOfDay(new Date(y, m, 0)) };
+  if (name === "30days") return { from: addDays(today, -29), to: endOfDay(today) };
+  if (name === "year") return { from: new Date(y, 0, 1), to: endOfDay(today) };
+  if (name === "all") {
+    var first = today;
+    ((state && state.transactions) || []).forEach(function (t) {
+      var d = new Date(t.date);
+      if (!isNaN(d.getTime()) && d < first) first = startOfDay(d);
+    });
+    return { from: first, to: endOfDay(today) };
+  }
+  return { from: new Date(y, m, 1), to: endOfDay(today) };
+}
+
+function filterTx(list, f) {
+  return list.filter(function (t) {
+    var d = new Date(t.date);
+    if (isNaN(d.getTime())) return false;
+    if (f.from && d < f.from) return false;
+    if (f.to && d > f.to) return false;
+    if (f.type !== "all" && String(t.type).toLowerCase() !== f.type) return false;
+    if (f.account !== "all" && t.from !== f.account && t.to !== f.account) return false;
+    if (f.category !== "all" && t.category !== f.category) return false;
+    return true;
+  });
+}
+
 function populateFilters() {
   var accounts = (state.accounts || []).map(function (a) {
     return a.name;
@@ -876,50 +1009,32 @@ function populateFilters() {
 
   fillSelect("fAccount", accounts, "All accounts");
   fillSelect("fCategory", categories, "All categories");
+  fillSelect("sAccount", accounts, "All accounts");
+  fillSelect("sCategory", categories, "All categories");
 
   if (!filtersReady) {
-    $("fType").innerHTML = TYPE_OPTIONS.map(function (o) {
+    var typeHtml = TYPE_OPTIONS.map(function (o) {
       return '<option value="' + o[0] + '">' + o[1] + "</option>";
     }).join("");
+    $("fType").innerHTML = typeHtml;
+    $("sType").innerHTML = typeHtml;
     filtersReady = true;
     applyPreset("month");
+    applyStatPreset("month");
   }
 }
 
 function applyPreset(name) {
-  var now = new Date();
-  var y = now.getFullYear();
-  var m = now.getMonth();
-  var today = new Date(y, m, now.getDate());
-  var from = "";
-  var to = "";
-  if (name === "month") {
-    from = ymd(new Date(y, m, 1));
-    to = ymd(today);
-  } else if (name === "lastmonth") {
-    from = ymd(new Date(y, m - 1, 1));
-    to = ymd(new Date(y, m, 0));
-  } else if (name === "30days") {
-    var s = new Date(today);
-    s.setDate(s.getDate() - 29);
-    from = ymd(s);
-    to = ymd(today);
-  } else if (name === "year") {
-    from = ymd(new Date(y, 0, 1));
-    to = ymd(today);
+  if (name !== "custom") {
+    var r = presetRange(name);
+    $("fFrom").value = ymd(r.from);
+    $("fTo").value = ymd(r.to);
   }
-  $("fFrom").value = from;
-  $("fTo").value = to;
+  $("fDates").classList.toggle("hidden", name !== "custom");
   document.querySelectorAll("#presetChips .chip").forEach(function (c) {
     c.classList.toggle("active", c.dataset.preset === name);
   });
   renderTransactions();
-}
-
-function clearPreset() {
-  document.querySelectorAll("#presetChips .chip").forEach(function (c) {
-    c.classList.remove("active");
-  });
 }
 
 function renderTransactions() {
@@ -927,19 +1042,12 @@ function renderTransactions() {
 
   var from = $("fFrom").value ? new Date($("fFrom").value + "T00:00:00") : null;
   var to = $("fTo").value ? new Date($("fTo").value + "T23:59:59.999") : null;
-  var type = $("fType").value || "all";
-  var account = $("fAccount").value || "all";
-  var category = $("fCategory").value || "all";
-
-  var list = (state.transactions || []).filter(function (t) {
-    var d = new Date(t.date);
-    if (isNaN(d.getTime())) return false;
-    if (from && d < from) return false;
-    if (to && d > to) return false;
-    if (type !== "all" && String(t.type).toLowerCase() !== type) return false;
-    if (account !== "all" && t.from !== account && t.to !== account) return false;
-    if (category !== "all" && t.category !== category) return false;
-    return true;
+  var list = filterTx(state.transactions || [], {
+    from: from,
+    to: to,
+    type: $("fType").value || "all",
+    account: $("fAccount").value || "all",
+    category: $("fCategory").value || "all"
   }).sort(function (a, b) {
     return new Date(b.date) - new Date(a.date);
   });
@@ -998,20 +1106,28 @@ function renderTransactions() {
 }
 
 function statRange() {
-  var now = new Date();
-  var today = startOfDay(now);
-  var y = now.getFullYear();
-  var m = now.getMonth();
-  if (stat.preset === "month") return { from: new Date(y, m, 1), to: endOfDay(today) };
-  if (stat.preset === "lastmonth") return { from: new Date(y, m - 1, 1), to: endOfDay(new Date(y, m, 0)) };
-  if (stat.preset === "30days") return { from: addDays(today, -29), to: endOfDay(today) };
-  if (stat.preset === "year") return { from: new Date(y, 0, 1), to: endOfDay(today) };
-  var first = today;
-  (state.transactions || []).forEach(function (t) {
-    var d = new Date(t.date);
-    if (!isNaN(d.getTime()) && d < first) first = startOfDay(d);
-  });
-  return { from: first, to: endOfDay(today) };
+  if (stat.preset === "custom") {
+    var f = $("sFrom").value ? new Date($("sFrom").value + "T00:00:00") : null;
+    var t = $("sTo").value ? new Date($("sTo").value + "T23:59:59.999") : null;
+    if (f && t) {
+      if (f > t) return { from: startOfDay(t), to: endOfDay(f) };
+      return { from: f, to: t };
+    }
+    return presetRange("month");
+  }
+  return presetRange(stat.preset);
+}
+
+function applyStatPreset(name) {
+  if (name !== "custom") {
+    var r = presetRange(name);
+    $("sFrom").value = ymd(r.from);
+    $("sTo").value = ymd(r.to);
+  }
+  stat.preset = name;
+  stat.group = name === "year" || name === "all" ? "month" : "day";
+  $("sDates").classList.toggle("hidden", name !== "custom");
+  renderStatistics();
 }
 
 function effectiveGroup(days) {
@@ -1151,11 +1267,13 @@ function renderStatistics() {
     b.classList.toggle("active", b.dataset.group === group);
   });
 
+  var filters = {
+    type: $("sType").value || "all",
+    account: $("sAccount").value || "all",
+    category: $("sCategory").value || "all"
+  };
   var all = state.transactions || [];
-  var list = all.filter(function (t) {
-    var d = new Date(t.date);
-    return !isNaN(d.getTime()) && d >= from && d <= to;
-  });
+  var list = filterTx(all, { from: from, to: to, type: filters.type, account: filters.account, category: filters.category });
 
   var income = 0;
   var expenses = 0;
@@ -1196,10 +1314,7 @@ function renderStatistics() {
   if (stat.preset !== "all") {
     var prevFrom = addDays(startOfDay(from), -days);
     var prevTo = endOfDay(addDays(startOfDay(from), -1));
-    prevTotals = catTotals(all.filter(function (t) {
-      var d = new Date(t.date);
-      return !isNaN(d.getTime()) && d >= prevFrom && d <= prevTo;
-    }));
+    prevTotals = catTotals(filterTx(all, { from: prevFrom, to: prevTo, type: filters.type, account: filters.account, category: filters.category }));
   }
   $("statCatsNote").textContent = prevTotals ? "Change compared with the previous " + days + " days." : "";
 
@@ -1440,9 +1555,7 @@ document.querySelectorAll("#presetChips .chip").forEach(function (c) {
 
 document.querySelectorAll("#statPresets .chip").forEach(function (c) {
   c.addEventListener("click", function () {
-    stat.preset = c.dataset.preset;
-    stat.group = stat.preset === "year" || stat.preset === "all" ? "month" : "day";
-    renderStatistics();
+    applyStatPreset(c.dataset.preset);
   });
 });
 
@@ -1453,15 +1566,27 @@ document.querySelectorAll("#groupSeg button").forEach(function (b) {
   });
 });
 
-["fFrom", "fTo"].forEach(function (id) {
-  $(id).addEventListener("change", function () {
-    clearPreset();
-    renderTransactions();
+document.querySelectorAll("#setSeg button").forEach(function (b) {
+  b.addEventListener("click", function () {
+    showSettingsTab(b.dataset.set);
   });
 });
 
-["fType", "fAccount", "fCategory"].forEach(function (id) {
+document.querySelectorAll("#themeSeg button").forEach(function (b) {
+  b.addEventListener("click", function () {
+    var t = b.dataset.theme;
+    setSetting(KEY_THEME, t === "device" ? "" : t);
+    applyTheme(t);
+    renderTheme();
+  });
+});
+
+["fFrom", "fTo", "fType", "fAccount", "fCategory"].forEach(function (id) {
   $(id).addEventListener("change", renderTransactions);
+});
+
+["sFrom", "sTo", "sType", "sAccount", "sCategory"].forEach(function (id) {
+  $(id).addEventListener("change", renderStatistics);
 });
 
 $("connectBtn").addEventListener("click", async function () {
@@ -1486,7 +1611,7 @@ $("connectBtn").addEventListener("click", async function () {
 
 $("refreshBtn").addEventListener("click", function () {
   loadData();
-  if (!$("view-devices").classList.contains("hidden")) loadDevices();
+  if (!$("view-settings").classList.contains("hidden")) loadDevices();
 });
 
 $("pairBtn").addEventListener("click", createPairCode);
