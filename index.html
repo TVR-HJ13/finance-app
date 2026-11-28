@@ -36,6 +36,8 @@ button:active:not(:disabled){transform:scale(.97)}
 .wordmark{font-family:"Fraunces",Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:-.01em}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);transition:border-color .25s,background-color .25s}
 .card h2{margin:0 0 6px;font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.card-head h2{margin:0}
 .app{display:flex;min-height:100vh}
 .sidebar{display:none;width:230px;flex-shrink:0;padding:28px 16px;border-right:1px solid var(--line);position:sticky;top:0;height:100vh;z-index:20;transition:width .28s cubic-bezier(.2,.7,.2,1),padding .28s cubic-bezier(.2,.7,.2,1)}
 .sb-toggle{position:absolute;top:50%;right:-14px;transform:translateY(-50%);width:28px;height:28px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:var(--shadow)}
@@ -43,21 +45,23 @@ button:active:not(:disabled){transform:scale(.97)}
 .sb-toggle .ico{width:14px;height:14px;transition:transform .28s cubic-bezier(.2,.7,.2,1)}
 .app.collapsed .sb-toggle .ico{transform:rotate(180deg)}
 .app.collapsed .sidebar{width:72px;padding:28px 10px}
-.app.collapsed .brand{font-size:22px;text-align:center;padding:4px 0 24px}
+.app.collapsed .brand{font-size:21px;text-align:center;padding:6px 0 24px}
 .app.collapsed .nav button{justify-content:center;gap:0;padding:12px 0}
 .app.collapsed .lbl{display:none}
-.brand{font-size:34px;line-height:1;padding:0 12px 26px;white-space:nowrap}
+.brand{font-size:34px;line-height:1;padding:0 12px 26px;white-space:nowrap;transition:font-size .28s cubic-bezier(.2,.7,.2,1)}
 .nav button{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;margin-bottom:4px;border:1px solid transparent;border-radius:10px;background:none;color:var(--muted);font-weight:600;cursor:pointer;text-align:left}
 .nav button.active{background:var(--card);color:var(--accent);border-color:var(--line)}
 .lbl{white-space:nowrap}
 .main{flex:1;min-width:0;padding:20px 16px calc(96px + env(safe-area-inset-bottom))}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-.top h1{margin:0;font-size:26px}
-.top-actions{display:flex;align-items:center;gap:10px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:nowrap;margin-bottom:16px}
+.top h1{margin:0;font-size:26px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
 .ghost{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:8px 12px;font-weight:600;cursor:pointer}
 .ghost:disabled{opacity:.45;cursor:default}
 .icon-btn{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;padding:0;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:10px;cursor:pointer;flex-shrink:0}
 .icon-btn.on{color:var(--accent)}
+.icon-btn.sm{width:32px;height:32px;border-radius:9px}
+.icon-btn.sm .ico{width:17px;height:17px}
 .primary{width:100%;border:0;background:var(--accent);color:#fff;border-radius:12px;padding:13px;font-weight:700;cursor:pointer;margin-top:16px}
 .primary:disabled{opacity:.6;cursor:default}
 .danger{border:1px solid var(--line);background:var(--card);color:var(--bad);border-radius:10px;padding:7px 12px;font-weight:600;cursor:pointer;flex-shrink:0}
@@ -103,6 +107,15 @@ button:active:not(:disabled){transform:scale(.97)}
 .scroll::-webkit-scrollbar{width:6px}
 .scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
 .scroll::-webkit-scrollbar-track{background:transparent}
+.flow-split{display:flex;align-items:flex-start}
+.flow-axis{flex:0 0 52px;line-height:0}
+.flow-axis svg{display:block}
+.hscroll{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;-webkit-overflow-scrolling:touch}
+.hscroll.fit{overflow:hidden}
+.hscroll svg{display:block}
+.hscroll::-webkit-scrollbar{height:7px}
+.hscroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+.hscroll::-webkit-scrollbar-track{background:transparent}
 .cat-layout{display:flex;flex-direction:column;gap:18px}
 .cat-list{min-width:0}
 .pie-wrap{position:relative;order:-1;width:min(100%,230px);aspect-ratio:1;margin:0 auto;flex-shrink:0}
@@ -196,10 +209,10 @@ main>section.entering{animation:viewIn .3s ease both}
 .card:hover{border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
-@media (max-width:430px){
+@media (max-width:699px){
 .top h1{font-size:23px}
 .top-actions{gap:8px}
-#status{font-size:12px}
+#status{font-size:11px;line-height:1.2;max-width:60px;text-align:right}
 .top-actions .ghost{padding:8px 10px}
 }
 @media (min-width:700px){
@@ -245,7 +258,7 @@ main>section.entering{animation:viewIn .3s ease both}
 <div id="shell" class="app hidden">
   <aside class="sidebar">
     <button id="sbToggle" class="sb-toggle" aria-label="Collapse menu" aria-expanded="true" title="Collapse menu"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-    <div class="brand"><span class="wordmark" id="brandMark">PFC</span></div>
+    <div class="brand"><span class="wordmark">PFC</span></div>
     <nav class="nav">
       <button data-view="home" class="active" title="Home" aria-label="Home"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span class="lbl">Home</span></button>
       <button data-view="transactions" title="Transactions" aria-label="Transactions"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg><span class="lbl">Transactions</span></button>
@@ -351,11 +364,15 @@ main>section.entering{animation:viewIn .3s ease both}
 
       <div class="grid">
         <div class="card wide">
-          <h2>Income vs expenses</h2>
+          <div class="card-head">
+            <h2>Income vs expenses</h2>
+            <button id="flowToggle" class="icon-btn sm" aria-label="Expand chart with scrolling" title="Expand chart with scrolling"><svg id="flowToggleIco" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18"/><path d="M7 8l-4 4 4 4"/><path d="M17 8l4 4-4 4"/></svg></button>
+          </div>
           <div class="chart-wrap">
             <div id="chartFlow"></div>
             <div id="flowTip" class="tip hidden"></div>
           </div>
+          <p id="flowHint" class="muted small hidden" style="margin:10px 0 0">Scroll sideways to see the whole range.</p>
           <div class="legend"><span><i class="dot" style="background:var(--good)"></i>Income</span><span><i class="dot" style="background:var(--bad)"></i>Expenses</span></div>
         </div>
         <div class="card wide">
@@ -467,6 +484,10 @@ var KEY_SIDEBAR = "finance_app_sidebar";
 var LOCK_AFTER_HIDDEN = 60000;
 var IDLE_LOCK = 300000;
 var TX_PAGE_SIZE = 10;
+var AXIS_W = 52;
+var SLOT_MIN = { day: 40, week: 56, month: 84 };
+var ICON_EXPAND = '<path d="M3 12h18"/><path d="M7 8l-4 4 4 4"/><path d="M17 8l4 4-4 4"/>';
+var ICON_FIT = '<path d="M3 12h7"/><path d="M14 12h7"/><path d="M7 8l3 4-3 4"/><path d="M17 8l-3 4 3 4"/>';
 var CARD_NAME = "didi credit card";
 var PALETTE_LIGHT = ["#1e3a8a", "#1d4ed8", "#2563eb", "#3b82f6", "#60a5fa", "#93c5fd", "#bfdbfe"];
 var PALETTE_DARK = ["#1d4ed8", "#2563eb", "#3b82f6", "#60a5fa", "#93c5fd", "#bfdbfe", "#dbeafe"];
@@ -490,6 +511,7 @@ var settingsTab = "devices";
 var txPage = 0;
 var flow = null;
 var flowPinned = -1;
+var flowExpanded = false;
 var pieState = { slices: [], total: 0, pinned: -1 };
 var reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
@@ -654,12 +676,24 @@ function buildSlices(cats) {
 function paintSidebar() {
   var collapsed = getSetting(KEY_SIDEBAR) === "1";
   $("shell").classList.toggle("collapsed", collapsed);
-  $("brandMark").textContent = collapsed ? "P" : "PFC";
   var b = $("sbToggle");
   var label = collapsed ? "Expand menu" : "Collapse menu";
   b.setAttribute("aria-expanded", collapsed ? "false" : "true");
   b.setAttribute("aria-label", label);
   b.title = label;
+}
+
+function paintFlowToggle() {
+  var b = $("flowToggle");
+  var label = flowExpanded ? "Fit chart to screen" : "Expand chart with scrolling";
+  b.setAttribute("aria-label", label);
+  b.title = label;
+  b.classList.toggle("on", flowExpanded);
+  $("flowToggleIco").innerHTML = flowExpanded ? ICON_FIT : ICON_EXPAND;
+}
+
+function updateFlowHint(show) {
+  $("flowHint").classList.toggle("hidden", !show);
 }
 
 function playEnter(name) {
@@ -1412,10 +1446,19 @@ function hideFlowTip() {
 
 function showFlowTip(i) {
   if (!flow || !flow.buckets[i]) return;
-  var b = flow.buckets[i];
-  var x = flow.xs[i];
   var hv = $("flowHover");
   if (!hv) return;
+  var b = flow.buckets[i];
+  var x = flow.xs[i];
+  var sc = $("flowScroll");
+  var scrollLeft = sc ? sc.scrollLeft : 0;
+  var viewW = sc ? sc.clientWidth : flow.total - AXIS_W;
+  var vx = x - scrollLeft;
+  if (vx < 0 || vx > viewW) {
+    hideFlowTip();
+    return;
+  }
+
   hv.style.display = "";
   $("hvLine").setAttribute("x1", x);
   $("hvLine").setAttribute("x2", x);
@@ -1430,10 +1473,11 @@ function showFlowTip(i) {
     '<div class="tip-r"><span><i class="dot" style="background:var(--bad)"></i>Expenses</span><b>' + money(b.expenses) + "</b></div>";
   tip.classList.remove("hidden");
 
+  var px = AXIS_W + vx;
   var tw = tip.offsetWidth;
   var th = tip.offsetHeight;
-  var left = x + 14;
-  if (left + tw > flow.w - 4) left = x - tw - 14;
+  var left = px + 14;
+  if (left + tw > flow.total - 4) left = px - tw - 14;
   if (left < 4) left = 4;
   var highest = Math.min(flow.pIn[i].y, flow.pEx[i].y);
   var top = highest - th - 10;
@@ -1441,6 +1485,11 @@ function showFlowTip(i) {
   if (top + th > flow.h) top = Math.max(0, flow.h - th);
   tip.style.left = left + "px";
   tip.style.top = top + "px";
+}
+
+function onFlowScroll() {
+  if (flowPinned >= 0) showFlowTip(flowPinned);
+  else hideFlowTip();
 }
 
 function drawFlow(buckets, group, multiYear) {
@@ -1454,35 +1503,39 @@ function drawFlow(buckets, group, multiYear) {
   if (max <= 0) {
     flow = null;
     el.innerHTML = '<p class="muted">No income or expenses in this range.</p>';
+    updateFlowHint(false);
     return;
   }
 
-  var w = el.clientWidth || 320;
+  var total = el.clientWidth || 320;
+  var viewW = Math.max(160, Math.floor(total - AXIS_W) - 1);
+  var n = buckets.length;
+  var padX = 8;
+  var plotW = viewW;
+  if (flowExpanded) plotW = Math.max(viewW, n * SLOT_MIN[group] + padX * 2);
   var h = 240;
-  var ml = 54;
-  var mr = 10;
   var mt = 14;
   var mb = 28;
-  var pw = w - ml - mr;
   var ph = h - mt - mb;
   var base = mt + ph;
   var yMax = niceMax(max);
-  var n = buckets.length;
+  var pw = plotW - padX * 2;
   var slot = pw / n;
-  var every = Math.max(1, Math.ceil(n / Math.max(2, Math.floor(pw / 64))));
+  var every = Math.max(1, Math.ceil(n / Math.max(2, Math.floor(plotW / 64))));
   var xs = [];
   var pIn = [];
   var pEx = [];
 
   buckets.forEach(function (b, i) {
-    var x = ml + slot * (i + 0.5);
+    var x = padX + slot * (i + 0.5);
     xs.push(x);
     pIn.push({ x: x, y: base - (b.income / yMax) * ph });
     pEx.push({ x: x, y: base - (b.expenses / yMax) * ph });
   });
-  flow = { buckets: buckets, group: group, xs: xs, pIn: pIn, pEx: pEx, w: w, h: h };
+  flow = { buckets: buckets, group: group, xs: xs, pIn: pIn, pEx: pEx, total: total, h: h };
 
   var parts = [];
+  var axis = [];
   parts.push('<defs>' +
     '<linearGradient id="gIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" class="st-in-a"/><stop offset="100%" class="st-in-b"/></linearGradient>' +
     '<linearGradient id="gEx" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" class="st-ex-a"/><stop offset="100%" class="st-ex-b"/></linearGradient>' +
@@ -1490,8 +1543,8 @@ function drawFlow(buckets, group, multiYear) {
 
   [0, 0.5, 1].forEach(function (f) {
     var y = base - f * ph;
-    parts.push('<line class="c-line" x1="' + ml + '" x2="' + (w - mr) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke-width="1"/>');
-    parts.push('<text class="c-muted" x="' + (ml - 8) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-size="11">' + axisMoney(f * yMax) + "</text>");
+    parts.push('<line class="c-line" x1="0" x2="' + plotW + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke-width="1"/>');
+    axis.push('<text class="c-muted" x="' + (AXIS_W - 8) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-size="11">' + axisMoney(f * yMax) + "</text>");
   });
 
   if (n > 1) {
@@ -1504,7 +1557,7 @@ function drawFlow(buckets, group, multiYear) {
     parts.push('<path class="ln ln-in" pathLength="1" d="' + inLine + '"/>');
   }
 
-  if (n <= 31) {
+  if (n <= 31 || flowExpanded) {
     buckets.forEach(function (b, i) {
       parts.push('<circle class="dt dt-ex" cx="' + xs[i].toFixed(1) + '" cy="' + pEx[i].y.toFixed(1) + '" r="2.8"/>');
       parts.push('<circle class="dt dt-in" cx="' + xs[i].toFixed(1) + '" cy="' + pIn[i].y.toFixed(1) + '" r="2.8"/>');
@@ -1520,10 +1573,22 @@ function drawFlow(buckets, group, multiYear) {
   parts.push('<g id="flowHover" style="display:none"><line id="hvLine" class="hv-line" x1="0" x2="0" y1="' + mt + '" y2="' + base + '" stroke-width="1" stroke-dasharray="3 3"/><circle id="hvEx" class="hv-ex" r="4.5" cx="0" cy="0"/><circle id="hvIn" class="hv-in" r="4.5" cx="0" cy="0"/></g>');
 
   buckets.forEach(function (b, i) {
-    parts.push('<rect class="zone" data-i="' + i + '" x="' + (ml + slot * i).toFixed(1) + '" y="' + mt + '" width="' + slot.toFixed(1) + '" height="' + ph + '"/>');
+    parts.push('<rect class="zone" data-i="' + i + '" x="' + (padX + slot * i).toFixed(1) + '" y="' + mt + '" width="' + slot.toFixed(1) + '" height="' + ph + '"/>');
   });
 
-  el.innerHTML = '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + " " + h + '" role="img" aria-label="Income and expenses line chart">' + parts.join("") + "</svg>";
+  el.innerHTML = '<div class="flow-split">' +
+    '<div class="flow-axis"><svg width="' + AXIS_W + '" height="' + h + '" viewBox="0 0 ' + AXIS_W + " " + h + '" aria-hidden="true">' + axis.join("") + "</svg></div>" +
+    '<div id="flowScroll" class="hscroll' + (flowExpanded ? "" : " fit") + '"><svg width="' + plotW + '" height="' + h + '" viewBox="0 0 ' + plotW + " " + h + '" role="img" aria-label="Income and expenses line chart">' + parts.join("") + "</svg></div>" +
+    "</div>";
+
+  var sc = $("flowScroll");
+  sc.addEventListener("scroll", onFlowScroll, { passive: true });
+  if (flowExpanded) {
+    sc.scrollLeft = sc.scrollWidth;
+    updateFlowHint(sc.scrollWidth > sc.clientWidth + 1);
+  } else {
+    updateFlowHint(false);
+  }
 }
 
 function catTotals(list) {
@@ -1905,6 +1970,12 @@ $("sbToggle").addEventListener("click", function () {
   }, 320);
 });
 
+$("flowToggle").addEventListener("click", function () {
+  flowExpanded = !flowExpanded;
+  paintFlowToggle();
+  if (state) renderStatistics();
+});
+
 $("pieSvg").addEventListener("mouseover", function (e) {
   var c = e.target.closest("[data-i]");
   if (c && pieState.pinned < 0) showPieSlice(Number(c.dataset.i));
@@ -2078,6 +2149,7 @@ setInterval(function () {
 }, 60000);
 
 paintSidebar();
+paintFlowToggle();
 showView("home");
 start();
 </script>
