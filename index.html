@@ -104,7 +104,7 @@ button,input,select{font:inherit}
 <div id="setup" class="setup hidden">
   <div class="card setup-card">
     <h1>Connect your finances</h1>
-    <p class="muted">Enter the web app URL and a one-time code from a linked device, or your secret key. This device then gets its own private access.</p>
+    <p class="muted">Enter the web app URL and a one-time code from your primary device, or your secret key. This device then gets its own private access.</p>
     <label>Web app URL
       <input id="inputUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" autocapitalize="off" spellcheck="false">
     </label>
@@ -246,12 +246,12 @@ button,input,select{font:inherit}
       <div class="grid">
         <div class="card">
           <h2>Linked devices</h2>
-          <p class="muted small" style="margin:0 0 6px">These devices can open your finances. Remove one to cut its access.</p>
+          <p id="devNote" class="muted small" style="margin:0 0 6px"></p>
           <div id="deviceList"></div>
         </div>
-        <div class="card">
+        <div id="pairCard" class="card hidden">
           <h2>Link a new device</h2>
-          <p class="muted small" style="margin:0">Create a one-time code and enter it on the new device. It works once and expires in 10 minutes.</p>
+          <p class="muted small" style="margin:0">Create a one-time code and enter it on the new device. It works once and expires in 5 minutes.</p>
           <div id="pairBox"></div>
           <button id="pairBtn" class="primary">Create code</button>
         </div>
@@ -284,6 +284,8 @@ var filtersReady = false;
 var stat = { preset: "month", group: "day" };
 var resizeTimer = null;
 var pairTimer = null;
+var pollTimer = null;
+var myRole = "Member";
 
 function $(id) {
   return document.getElementById(id);
@@ -401,7 +403,9 @@ function forgetDevice(message) {
   setSetting(KEY_DEVICE, "");
   setSetting(KEY_KEY, "");
   state = null;
+  myRole = "Member";
   clearInterval(pairTimer);
+  clearInterval(pollTimer);
   showSetup(message);
 }
 
@@ -1108,9 +1112,22 @@ async function loadDevices() {
     var list = (json.devices || []).slice().sort(function (a, b) {
       return new Date(b.lastUsed) - new Date(a.lastUsed);
     });
+    var mine = list.filter(function (d) {
+      return d.id === me;
+    })[0];
+    myRole = mine ? mine.role : "Member";
+    var isPrimary = myRole === "Primary";
+
+    $("pairCard").classList.toggle("hidden", !isPrimary);
+    $("devNote").textContent = isPrimary
+      ? "These devices can open your finances. Remove one to cut its access."
+      : "These devices can open your finances. Only the primary device can remove devices or create codes.";
+
     $("deviceList").innerHTML = list.map(function (d) {
-      var mine = d.id === me;
-      return '<div class="row"><div class="left"><div class="name">' + esc(d.name) + (mine ? '<span class="badge">This device</span>' : "") + '</div><div class="muted small">' + esc(d.type) + " · Last used " + esc(timeAgo(d.lastUsed)) + " · Linked " + esc(shortDate(d.linked)) + '</div></div><button class="danger" data-remove="' + esc(d.id) + '" data-name="' + esc(d.name) + '">Remove</button></div>';
+      var isMe = d.id === me;
+      var badges = (d.role === "Primary" ? '<span class="badge">Primary</span>' : "") + (isMe ? '<span class="badge">This device</span>' : "");
+      var button = isPrimary && !isMe ? '<button class="danger" data-remove="' + esc(d.id) + '" data-name="' + esc(d.name) + '">Remove</button>' : "";
+      return '<div class="row"><div class="left"><div class="name">' + esc(d.name) + badges + '</div><div class="muted small">' + esc(d.type) + " · Last used " + esc(timeAgo(d.lastUsed)) + " · Linked " + esc(shortDate(d.linked)) + "</div></div>" + button + "</div>";
     }).join("") || '<p class="muted">No linked devices.</p>';
   } catch (err) {
     if (err.message !== "Unauthorized") {
@@ -1122,23 +1139,39 @@ async function loadDevices() {
 async function createPairCode() {
   var btn = $("pairBtn");
   btn.disabled = true;
+  clearInterval(pairTimer);
+  clearInterval(pollTimer);
   try {
     var json = await api("paircode");
     if (json.status !== "success") throw new Error(json.message || "Could not create a code");
-    var expires = Date.now() + (json.expiresInSeconds || 600) * 1000;
-    var shown = String(json.code).slice(0, 4) + " " + String(json.code).slice(4);
-    clearInterval(pairTimer);
+    var code = String(json.code);
+    var expires = Date.now() + (json.expiresInSeconds || 300) * 1000;
+    var shown = code.slice(0, 4) + " " + code.slice(4);
+
     var draw = function () {
       var left = Math.max(0, Math.round((expires - Date.now()) / 1000));
       if (left === 0) {
         $("pairBox").innerHTML = '<p class="muted">The code expired. Create a new one.</p>';
         clearInterval(pairTimer);
+        clearInterval(pollTimer);
         return;
       }
       $("pairBox").innerHTML = '<div class="code">' + esc(shown) + '</div><p class="muted small" style="text-align:center;margin:0">Expires in ' + Math.floor(left / 60) + ":" + pad(left % 60) + "</p>";
     };
     draw();
     pairTimer = setInterval(draw, 1000);
+
+    pollTimer = setInterval(async function () {
+      try {
+        var s = await api("codestatus", { code: code });
+        if (s.status === "success" && s.active === false && Date.now() < expires - 2000) {
+          clearInterval(pairTimer);
+          clearInterval(pollTimer);
+          $("pairBox").innerHTML = '<p class="pos" style="text-align:center;font-weight:700;margin:14px 0 0">Code used. Device linked.</p>';
+          loadDevices();
+        }
+      } catch (err) {}
+    }, 3000);
   } catch (err) {
     if (err.message !== "Unauthorized") {
       $("pairBox").innerHTML = '<p class="neg">' + esc(err.message) + "</p>";
@@ -1215,20 +1248,11 @@ $("pairBtn").addEventListener("click", createPairCode);
 $("deviceList").addEventListener("click", async function (e) {
   var btn = e.target.closest("[data-remove]");
   if (!btn) return;
-  var id = btn.dataset.remove;
-  var mine = id === getSetting(KEY_DEVICE);
-  var message = mine
-    ? "Remove this device? You will need a new code to connect it again."
-    : "Remove " + btn.dataset.name + "? It will lose access the next time it opens the app.";
-  if (!window.confirm(message)) return;
+  if (!window.confirm("Remove " + btn.dataset.name + "? It will lose access the next time it opens the app.")) return;
   btn.disabled = true;
   try {
-    var json = await api("revoke", { id: id });
+    var json = await api("revoke", { id: btn.dataset.remove });
     if (json.status !== "success") throw new Error(json.message || "Could not remove the device");
-    if (mine) {
-      forgetDevice("");
-      return;
-    }
     loadDevices();
   } catch (err) {
     if (err.message !== "Unauthorized") {
@@ -1239,6 +1263,10 @@ $("deviceList").addEventListener("click", async function (e) {
 });
 
 $("disconnectBtn").addEventListener("click", async function () {
+  if (myRole === "Primary") {
+    var ok = window.confirm("This is your primary device. If you disconnect it, no device can remove others or create codes until you mark another device as Primary in your sheet. Continue?");
+    if (!ok) return;
+  }
   var id = getSetting(KEY_DEVICE);
   try {
     if (id) await api("revoke", { id: id });
