@@ -34,6 +34,9 @@ button,input,select{font:inherit}
 .top-actions{display:flex;align-items:center;gap:10px}
 .ghost{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:8px 12px;font-weight:600;cursor:pointer}
 .primary{width:100%;border:0;background:var(--accent);color:#fff;border-radius:12px;padding:13px;font-weight:700;cursor:pointer;margin-top:16px}
+.primary:disabled{opacity:.6;cursor:default}
+.danger{border:1px solid var(--line);background:var(--card);color:var(--bad);border-radius:10px;padding:7px 12px;font-weight:600;cursor:pointer;flex-shrink:0}
+.danger:disabled{opacity:.6;cursor:default}
 .link{border:0;background:none;color:var(--muted);text-decoration:underline;cursor:pointer;padding:0}
 .hero{margin-bottom:16px}
 .hero .label{color:var(--muted);font-weight:600}
@@ -76,6 +79,8 @@ button,input,select{font:inherit}
 .pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;border:1px solid var(--line);white-space:nowrap}
 .pill.ok{color:var(--good)}
 .pill.warn{color:var(--bad)}
+.badge{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;color:var(--accent);border:1px solid var(--line);vertical-align:middle}
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:34px;font-weight:800;letter-spacing:.12em;text-align:center;padding:14px 0 6px}
 .c-good{fill:var(--good)}
 .c-bad{fill:var(--bad)}
 .c-muted{fill:var(--muted)}
@@ -99,11 +104,11 @@ button,input,select{font:inherit}
 <div id="setup" class="setup hidden">
   <div class="card setup-card">
     <h1>Connect your finances</h1>
-    <p class="muted">Enter the web app URL and the secret key from your Apps Script. They are saved only on this device.</p>
+    <p class="muted">Enter the web app URL and a one-time code from a linked device, or your secret key. This device then gets its own private access.</p>
     <label>Web app URL
       <input id="inputUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" autocapitalize="off" spellcheck="false">
     </label>
-    <label>Secret key
+    <label>Code or secret key
       <input id="inputKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
     </label>
     <button id="connectBtn" class="primary">Connect</button>
@@ -119,6 +124,7 @@ button,input,select{font:inherit}
       <button data-view="transactions"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>Transactions</button>
       <button data-view="statistics"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 20V11M12 20V4M18 20v-6"/><path d="M3 20h18"/></svg>Statistics</button>
       <button data-view="budget"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Budget</button>
+      <button data-view="devices"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="14" height="10" rx="2"/><path d="M6 18h6M9 14v4"/><rect x="18" y="8" width="4" height="12" rx="1.5"/></svg>Devices</button>
     </nav>
   </aside>
 
@@ -236,6 +242,22 @@ button,input,select{font:inherit}
       <p id="budNote" class="muted small"></p>
     </section>
 
+    <section id="view-devices" class="hidden">
+      <div class="grid">
+        <div class="card">
+          <h2>Linked devices</h2>
+          <p class="muted small" style="margin:0 0 6px">These devices can open your finances. Remove one to cut its access.</p>
+          <div id="deviceList"></div>
+        </div>
+        <div class="card">
+          <h2>Link a new device</h2>
+          <p class="muted small" style="margin:0">Create a one-time code and enter it on the new device. It works once and expires in 10 minutes.</p>
+          <div id="pairBox"></div>
+          <button id="pairBtn" class="primary">Create code</button>
+        </div>
+      </div>
+    </section>
+
     <div class="foot"><button id="disconnectBtn" class="link small">Disconnect this device</button></div>
   </main>
 
@@ -244,20 +266,24 @@ button,input,select{font:inherit}
     <button data-view="transactions"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>Transactions</button>
     <button data-view="statistics"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 20V11M12 20V4M18 20v-6"/><path d="M3 20h18"/></svg>Statistics</button>
     <button data-view="budget"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Budget</button>
+    <button data-view="devices"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="14" height="10" rx="2"/><path d="M6 18h6M9 14v4"/><rect x="18" y="8" width="4" height="12" rx="1.5"/></svg>Devices</button>
   </nav>
 </div>
 
 <script>
 var KEY_URL = "finance_app_url";
 var KEY_KEY = "finance_app_key";
+var KEY_TOKEN = "finance_app_token";
+var KEY_DEVICE = "finance_app_device";
 var CARD_NAME = "didi credit card";
-var VIEWS = ["home", "transactions", "statistics", "budget"];
-var TITLES = { home: "Home", transactions: "Transactions", statistics: "Statistics", budget: "Budget" };
+var VIEWS = ["home", "transactions", "statistics", "budget", "devices"];
+var TITLES = { home: "Home", transactions: "Transactions", statistics: "Statistics", budget: "Budget", devices: "Devices" };
 var TYPE_OPTIONS = [["all", "All types"], ["debt payment", "Debt payment"], ["expense", "Expense"], ["income", "Income"], ["transfer", "Transfer"]];
 var state = null;
 var filtersReady = false;
 var stat = { preset: "month", group: "day" };
 var resizeTimer = null;
+var pairTimer = null;
 
 function $(id) {
   return document.getElementById(id);
@@ -283,6 +309,21 @@ function shortDate(iso) {
   var d = new Date(iso);
   if (isNaN(d.getTime())) return "";
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
+
+function timeAgo(iso) {
+  var t = new Date(iso).getTime();
+  if (isNaN(t)) return "–";
+  var s = Math.max(0, Math.round((Date.now() - t) / 1000));
+  if (s < 60) return "just now";
+  var m = Math.round(s / 60);
+  if (m < 60) return m + " min ago";
+  var h = Math.round(m / 60);
+  if (h < 24) return h + (h === 1 ? " hour ago" : " hours ago");
+  var d = Math.round(h / 24);
+  if (d === 1) return "yesterday";
+  if (d < 30) return d + " days ago";
+  return new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }
 
 function pad(n) {
@@ -324,27 +365,44 @@ function setSetting(name, value) {
   } catch (e) {}
 }
 
-function importFromHash() {
-  if (!location.hash || location.hash.length < 2) return;
-  var params = new URLSearchParams(location.hash.slice(1));
-  var url = params.get("url");
-  var key = params.get("key");
-  if (url && key) {
-    setSetting(KEY_URL, url);
-    setSetting(KEY_KEY, key);
-    history.replaceState(null, "", location.pathname + location.search);
-  }
+function describeDevice() {
+  var ua = navigator.userAgent || "";
+  var name = "Device";
+  if (/iPhone/.test(ua)) name = "iPhone";
+  else if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) name = "iPad";
+  else if (/Macintosh/.test(ua)) name = "Mac";
+  else if (/Android/.test(ua)) name = "Android";
+  else if (/Windows/.test(ua)) name = "Windows PC";
+  var standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+  var browser = "Browser";
+  if (/Edg\//.test(ua)) browser = "Edge";
+  else if (/Firefox|FxiOS/.test(ua)) browser = "Firefox";
+  else if (/Chrome|CriOS/.test(ua)) browser = "Chrome";
+  else if (/Safari/.test(ua)) browser = "Safari";
+  return { name: name, type: standalone ? "Home Screen app" : browser };
 }
 
 function showSetup(message) {
   $("setup").classList.remove("hidden");
   $("shell").classList.add("hidden");
   $("setupMessage").textContent = message || "";
+  var savedUrl = getSetting(KEY_URL);
+  if (savedUrl && !$("inputUrl").value) $("inputUrl").value = savedUrl;
+  $("inputKey").value = "";
 }
 
 function showApp() {
   $("setup").classList.add("hidden");
   $("shell").classList.remove("hidden");
+}
+
+function forgetDevice(message) {
+  setSetting(KEY_TOKEN, "");
+  setSetting(KEY_DEVICE, "");
+  setSetting(KEY_KEY, "");
+  state = null;
+  clearInterval(pairTimer);
+  showSetup(message);
 }
 
 function showView(name) {
@@ -358,41 +416,78 @@ function showView(name) {
   window.scrollTo(0, 0);
   if (name === "statistics" && state) renderStatistics();
   if (name === "budget" && state) renderBudget();
+  if (name === "devices" && getSetting(KEY_TOKEN)) loadDevices();
 }
 
 function setStatus(text) {
   $("status").textContent = text;
 }
 
-async function loadData() {
+async function api(action, extra) {
   var url = getSetting(KEY_URL);
-  var key = getSetting(KEY_KEY);
-  if (!url || !key) {
+  var token = getSetting(KEY_TOKEN);
+  var qs = "action=" + encodeURIComponent(action) + "&token=" + encodeURIComponent(token);
+  if (extra) {
+    Object.keys(extra).forEach(function (k) {
+      qs += "&" + k + "=" + encodeURIComponent(extra[k]);
+    });
+  }
+  var res = await fetch(url + (url.indexOf("?") === -1 ? "?" : "&") + qs);
+  var json = await res.json();
+  if (json.status !== "success" && json.message === "Unauthorized") {
+    forgetDevice("This device is no longer authorized. Link it again to continue.");
+    throw new Error("Unauthorized");
+  }
+  return json;
+}
+
+async function linkDevice(url, credential) {
+  var info = describeDevice();
+  var qs = "action=link&credential=" + encodeURIComponent(credential) + "&name=" + encodeURIComponent(info.name) + "&type=" + encodeURIComponent(info.type);
+  var res = await fetch(url + (url.indexOf("?") === -1 ? "?" : "&") + qs);
+  var json = await res.json();
+  if (json.status !== "success") throw new Error(json.message || "Could not link this device");
+  setSetting(KEY_URL, url);
+  setSetting(KEY_TOKEN, json.token);
+  setSetting(KEY_DEVICE, json.deviceId);
+  setSetting(KEY_KEY, "");
+}
+
+async function loadData() {
+  if (!getSetting(KEY_URL) || !getSetting(KEY_TOKEN)) {
     showSetup("");
     return;
   }
   setStatus("Updating...");
   try {
-    var res = await fetch(url + (url.indexOf("?") === -1 ? "?" : "&") + "key=" + encodeURIComponent(key) + "&action=data");
-    var json = await res.json();
-    if (json.status !== "success") {
-      if (json.message === "Unauthorized") {
-        showSetup("The secret key was not accepted.");
-        return;
-      }
-      throw new Error(json.message || "Unknown error");
-    }
+    var json = await api("data");
+    if (json.status !== "success") throw new Error(json.message || "Unknown error");
     state = json;
     showApp();
     render();
     setStatus("Updated " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }));
   } catch (err) {
+    if (err.message === "Unauthorized") return;
     if (state) {
       setStatus("Could not update");
     } else {
       showSetup("Could not connect: " + err.message);
     }
   }
+}
+
+async function start() {
+  var url = getSetting(KEY_URL);
+  var legacy = getSetting(KEY_KEY);
+  if (url && !getSetting(KEY_TOKEN) && legacy) {
+    try {
+      await linkDevice(url, legacy);
+    } catch (err) {
+      showSetup("Could not upgrade this device: " + err.message);
+      return;
+    }
+  }
+  loadData();
 }
 
 function render() {
@@ -1004,7 +1099,53 @@ function renderBudget() {
   $("budNote").textContent = other > 0 ? "Spent this month in categories without a budget: " + money(other) : "";
 }
 
-importFromHash();
+async function loadDevices() {
+  $("deviceList").innerHTML = '<p class="muted">Loading...</p>';
+  try {
+    var json = await api("devices");
+    if (json.status !== "success") throw new Error(json.message || "Unknown error");
+    var me = getSetting(KEY_DEVICE);
+    var list = (json.devices || []).slice().sort(function (a, b) {
+      return new Date(b.lastUsed) - new Date(a.lastUsed);
+    });
+    $("deviceList").innerHTML = list.map(function (d) {
+      var mine = d.id === me;
+      return '<div class="row"><div class="left"><div class="name">' + esc(d.name) + (mine ? '<span class="badge">This device</span>' : "") + '</div><div class="muted small">' + esc(d.type) + " · Last used " + esc(timeAgo(d.lastUsed)) + " · Linked " + esc(shortDate(d.linked)) + '</div></div><button class="danger" data-remove="' + esc(d.id) + '" data-name="' + esc(d.name) + '">Remove</button></div>';
+    }).join("") || '<p class="muted">No linked devices.</p>';
+  } catch (err) {
+    if (err.message !== "Unauthorized") {
+      $("deviceList").innerHTML = '<p class="neg">' + esc(err.message) + "</p>";
+    }
+  }
+}
+
+async function createPairCode() {
+  var btn = $("pairBtn");
+  btn.disabled = true;
+  try {
+    var json = await api("paircode");
+    if (json.status !== "success") throw new Error(json.message || "Could not create a code");
+    var expires = Date.now() + (json.expiresInSeconds || 600) * 1000;
+    var shown = String(json.code).slice(0, 4) + " " + String(json.code).slice(4);
+    clearInterval(pairTimer);
+    var draw = function () {
+      var left = Math.max(0, Math.round((expires - Date.now()) / 1000));
+      if (left === 0) {
+        $("pairBox").innerHTML = '<p class="muted">The code expired. Create a new one.</p>';
+        clearInterval(pairTimer);
+        return;
+      }
+      $("pairBox").innerHTML = '<div class="code">' + esc(shown) + '</div><p class="muted small" style="text-align:center;margin:0">Expires in ' + Math.floor(left / 60) + ":" + pad(left % 60) + "</p>";
+    };
+    draw();
+    pairTimer = setInterval(draw, 1000);
+  } catch (err) {
+    if (err.message !== "Unauthorized") {
+      $("pairBox").innerHTML = '<p class="neg">' + esc(err.message) + "</p>";
+    }
+  }
+  btn.disabled = false;
+}
 
 document.querySelectorAll("[data-view]").forEach(function (b) {
   b.addEventListener("click", function () {
@@ -1044,29 +1185,69 @@ document.querySelectorAll("#groupSeg button").forEach(function (b) {
   $(id).addEventListener("change", renderTransactions);
 });
 
-$("connectBtn").addEventListener("click", function () {
+$("connectBtn").addEventListener("click", async function () {
   var url = $("inputUrl").value.trim();
-  var key = $("inputKey").value.trim();
-  if (!url || !key) {
-    $("setupMessage").textContent = "Enter both the web app URL and the secret key.";
+  var credential = $("inputKey").value.trim();
+  if (!url || !credential) {
+    $("setupMessage").textContent = "Enter both the web app URL and the code or secret key.";
     return;
   }
-  setSetting(KEY_URL, url);
-  setSetting(KEY_KEY, key);
-  loadData();
+  var btn = $("connectBtn");
+  btn.disabled = true;
+  $("setupMessage").textContent = "Connecting...";
+  try {
+    await linkDevice(url, credential);
+    $("setupMessage").textContent = "";
+    loadData();
+  } catch (err) {
+    $("setupMessage").textContent = err.message;
+  }
+  btn.disabled = false;
 });
 
-$("refreshBtn").addEventListener("click", loadData);
+$("refreshBtn").addEventListener("click", function () {
+  loadData();
+  if (!$("view-devices").classList.contains("hidden")) loadDevices();
+});
 
-$("disconnectBtn").addEventListener("click", function () {
-  setSetting(KEY_URL, "");
-  setSetting(KEY_KEY, "");
-  state = null;
-  showSetup("");
+$("pairBtn").addEventListener("click", createPairCode);
+
+$("deviceList").addEventListener("click", async function (e) {
+  var btn = e.target.closest("[data-remove]");
+  if (!btn) return;
+  var id = btn.dataset.remove;
+  var mine = id === getSetting(KEY_DEVICE);
+  var message = mine
+    ? "Remove this device? You will need a new code to connect it again."
+    : "Remove " + btn.dataset.name + "? It will lose access the next time it opens the app.";
+  if (!window.confirm(message)) return;
+  btn.disabled = true;
+  try {
+    var json = await api("revoke", { id: id });
+    if (json.status !== "success") throw new Error(json.message || "Could not remove the device");
+    if (mine) {
+      forgetDevice("");
+      return;
+    }
+    loadDevices();
+  } catch (err) {
+    if (err.message !== "Unauthorized") {
+      btn.disabled = false;
+      window.alert(err.message);
+    }
+  }
+});
+
+$("disconnectBtn").addEventListener("click", async function () {
+  var id = getSetting(KEY_DEVICE);
+  try {
+    if (id) await api("revoke", { id: id });
+  } catch (err) {}
+  forgetDevice("");
 });
 
 document.addEventListener("visibilitychange", function () {
-  if (!document.hidden && getSetting(KEY_URL)) loadData();
+  if (!document.hidden && getSetting(KEY_TOKEN)) loadData();
 });
 
 window.addEventListener("resize", function () {
@@ -1076,8 +1257,14 @@ window.addEventListener("resize", function () {
   }, 150);
 });
 
+setInterval(function () {
+  if (!document.hidden && getSetting(KEY_TOKEN) && state) {
+    api("ping").catch(function () {});
+  }
+}, 60000);
+
 showView("home");
-loadData();
+start();
 </script>
 </body>
 </html>
