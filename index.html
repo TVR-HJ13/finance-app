@@ -116,6 +116,16 @@ button,input,select{font:inherit}
   </div>
 </div>
 
+<div id="lock" class="setup hidden">
+  <div class="card setup-card" style="text-align:center">
+    <h1>Finances is locked</h1>
+    <p class="muted">Use Touch ID or Face ID to open it.</p>
+    <button id="unlockBtn" class="primary">Unlock</button>
+    <p id="lockMessage" class="error"></p>
+    <button id="lockDisconnect" class="link small">Disconnect this device</button>
+  </div>
+</div>
+
 <div id="shell" class="app hidden">
   <aside class="sidebar">
     <div class="brand">Finances</div>
@@ -255,6 +265,13 @@ button,input,select{font:inherit}
           <div id="pairBox"></div>
           <button id="pairBtn" class="primary">Create code</button>
         </div>
+        <div class="card">
+          <h2>Lock this device</h2>
+          <p id="lockInfo" class="muted small" style="margin:0"></p>
+          <button id="lockToggle" class="primary">Turn on lock</button>
+          <button id="lockNowBtn" class="ghost hidden" style="width:100%;margin-top:10px">Lock now</button>
+          <p id="lockStatus" class="error"></p>
+        </div>
       </div>
     </section>
 
@@ -275,6 +292,9 @@ var KEY_URL = "finance_app_url";
 var KEY_KEY = "finance_app_key";
 var KEY_TOKEN = "finance_app_token";
 var KEY_DEVICE = "finance_app_device";
+var KEY_LOCK = "finance_app_lock";
+var LOCK_AFTER_HIDDEN = 60000;
+var IDLE_LOCK = 300000;
 var CARD_NAME = "didi credit card";
 var VIEWS = ["home", "transactions", "statistics", "budget", "devices"];
 var TITLES = { home: "Home", transactions: "Transactions", statistics: "Statistics", budget: "Budget", devices: "Devices" };
@@ -286,6 +306,9 @@ var resizeTimer = null;
 var pairTimer = null;
 var pollTimer = null;
 var myRole = "Member";
+var locked = false;
+var lastActivity = Date.now();
+var hiddenAt = 0;
 
 function $(id) {
   return document.getElementById(id);
@@ -367,6 +390,110 @@ function setSetting(name, value) {
   } catch (e) {}
 }
 
+function randomBytes(n) {
+  var a = new Uint8Array(n);
+  crypto.getRandomValues(a);
+  return a;
+}
+
+function bufToB64url(buf) {
+  var bytes = new Uint8Array(buf);
+  var s = "";
+  for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function b64urlToBuf(str) {
+  var b64 = str.replace(/-/g, "+").replace(/_/g, "/");
+  while (b64.length % 4) b64 += "=";
+  var bin = atob(b64);
+  var bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes.buffer;
+}
+
+function lockEnabled() {
+  return !!getSetting(KEY_LOCK);
+}
+
+function lockError(err) {
+  if (err && err.name === "NotAllowedError") return "Cancelled or not recognized. Try again.";
+  if (err && err.name === "SecurityError") return "This page cannot use Touch ID or Face ID here.";
+  return err && err.message ? err.message : "Something went wrong.";
+}
+
+async function verifyBiometric() {
+  await navigator.credentials.get({
+    publicKey: {
+      challenge: randomBytes(32),
+      rpId: location.hostname,
+      allowCredentials: [{ type: "public-key", id: b64urlToBuf(getSetting(KEY_LOCK)), transports: ["internal"] }],
+      userVerification: "required",
+      timeout: 60000
+    }
+  });
+}
+
+async function enableLock() {
+  if (!window.PublicKeyCredential || !navigator.credentials) {
+    throw new Error("This browser does not support Touch ID or Face ID.");
+  }
+  var available = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+  if (!available) {
+    throw new Error("Touch ID or Face ID is not set up on this device.");
+  }
+  var cred = await navigator.credentials.create({
+    publicKey: {
+      challenge: randomBytes(32),
+      rp: { name: "Finances", id: location.hostname },
+      user: { id: randomBytes(16), name: "owner", displayName: "Owner" },
+      pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+      authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "preferred" },
+      timeout: 60000,
+      attestation: "none"
+    }
+  });
+  setSetting(KEY_LOCK, bufToB64url(cred.rawId));
+}
+
+function renderSecurity() {
+  var on = lockEnabled();
+  $("lockInfo").textContent = (on
+    ? "Touch ID or Face ID is required to open the app on this device. "
+    : "Require Touch ID or Face ID to open the app on this device. ") +
+    "It locks after 1 minute away from the app or 5 minutes without activity.";
+  $("lockToggle").textContent = on ? "Turn off lock" : "Turn on lock";
+  $("lockNowBtn").classList.toggle("hidden", !on);
+}
+
+function lockNow() {
+  if (!lockEnabled()) return;
+  locked = true;
+  state = null;
+  clearInterval(pairTimer);
+  clearInterval(pollTimer);
+  $("shell").classList.add("hidden");
+  $("setup").classList.add("hidden");
+  $("lock").classList.remove("hidden");
+  $("lockMessage").textContent = "";
+}
+
+async function unlock() {
+  var btn = $("unlockBtn");
+  btn.disabled = true;
+  $("lockMessage").textContent = "";
+  try {
+    await verifyBiometric();
+    locked = false;
+    lastActivity = Date.now();
+    $("lock").classList.add("hidden");
+    loadData();
+  } catch (err) {
+    $("lockMessage").textContent = lockError(err);
+  }
+  btn.disabled = false;
+}
+
 function describeDevice() {
   var ua = navigator.userAgent || "";
   var name = "Device";
@@ -387,6 +514,7 @@ function describeDevice() {
 function showSetup(message) {
   $("setup").classList.remove("hidden");
   $("shell").classList.add("hidden");
+  $("lock").classList.add("hidden");
   $("setupMessage").textContent = message || "";
   var savedUrl = getSetting(KEY_URL);
   if (savedUrl && !$("inputUrl").value) $("inputUrl").value = savedUrl;
@@ -395,6 +523,7 @@ function showSetup(message) {
 
 function showApp() {
   $("setup").classList.add("hidden");
+  $("lock").classList.add("hidden");
   $("shell").classList.remove("hidden");
 }
 
@@ -402,6 +531,8 @@ function forgetDevice(message) {
   setSetting(KEY_TOKEN, "");
   setSetting(KEY_DEVICE, "");
   setSetting(KEY_KEY, "");
+  setSetting(KEY_LOCK, "");
+  locked = false;
   state = null;
   myRole = "Member";
   clearInterval(pairTimer);
@@ -420,7 +551,10 @@ function showView(name) {
   window.scrollTo(0, 0);
   if (name === "statistics" && state) renderStatistics();
   if (name === "budget" && state) renderBudget();
-  if (name === "devices" && getSetting(KEY_TOKEN)) loadDevices();
+  if (name === "devices") {
+    renderSecurity();
+    if (getSetting(KEY_TOKEN)) loadDevices();
+  }
 }
 
 function setStatus(text) {
@@ -458,6 +592,7 @@ async function linkDevice(url, credential) {
 }
 
 async function loadData() {
+  if (locked) return;
   if (!getSetting(KEY_URL) || !getSetting(KEY_TOKEN)) {
     showSetup("");
     return;
@@ -490,6 +625,10 @@ async function start() {
       showSetup("Could not upgrade this device: " + err.message);
       return;
     }
+  }
+  if (getSetting(KEY_TOKEN) && lockEnabled()) {
+    lockNow();
+    return;
   }
   loadData();
 }
@@ -1180,6 +1319,18 @@ async function createPairCode() {
   btn.disabled = false;
 }
 
+async function disconnectDevice() {
+  if (myRole === "Primary") {
+    var ok = window.confirm("This is your primary device. If you disconnect it, no device can remove others or create codes until you mark another device as Primary in your sheet. Continue?");
+    if (!ok) return;
+  }
+  var id = getSetting(KEY_DEVICE);
+  try {
+    if (id) await api("revoke", { id: id });
+  } catch (err) {}
+  forgetDevice("");
+}
+
 document.querySelectorAll("[data-view]").forEach(function (b) {
   b.addEventListener("click", function () {
     showView(b.dataset.view);
@@ -1262,21 +1413,50 @@ $("deviceList").addEventListener("click", async function (e) {
   }
 });
 
-$("disconnectBtn").addEventListener("click", async function () {
-  if (myRole === "Primary") {
-    var ok = window.confirm("This is your primary device. If you disconnect it, no device can remove others or create codes until you mark another device as Primary in your sheet. Continue?");
-    if (!ok) return;
-  }
-  var id = getSetting(KEY_DEVICE);
+$("lockToggle").addEventListener("click", async function () {
+  var btn = $("lockToggle");
+  $("lockStatus").textContent = "";
+  btn.disabled = true;
   try {
-    if (id) await api("revoke", { id: id });
-  } catch (err) {}
-  forgetDevice("");
+    if (lockEnabled()) {
+      await verifyBiometric();
+      setSetting(KEY_LOCK, "");
+    } else {
+      await enableLock();
+    }
+  } catch (err) {
+    $("lockStatus").textContent = lockError(err);
+  }
+  btn.disabled = false;
+  renderSecurity();
 });
 
+$("lockNowBtn").addEventListener("click", lockNow);
+$("unlockBtn").addEventListener("click", unlock);
+$("lockDisconnect").addEventListener("click", disconnectDevice);
+$("disconnectBtn").addEventListener("click", disconnectDevice);
+
 document.addEventListener("visibilitychange", function () {
-  if (!document.hidden && getSetting(KEY_TOKEN)) loadData();
+  if (document.hidden) {
+    hiddenAt = Date.now();
+    return;
+  }
+  if (lockEnabled() && !locked && state && hiddenAt && Date.now() - hiddenAt > LOCK_AFTER_HIDDEN) {
+    lockNow();
+    return;
+  }
+  if (!locked && getSetting(KEY_TOKEN)) loadData();
 });
+
+["pointerdown", "keydown", "scroll"].forEach(function (name) {
+  document.addEventListener(name, function () {
+    lastActivity = Date.now();
+  }, { passive: true });
+});
+
+setInterval(function () {
+  if (lockEnabled() && !locked && state && Date.now() - lastActivity > IDLE_LOCK) lockNow();
+}, 15000);
 
 window.addEventListener("resize", function () {
   clearTimeout(resizeTimer);
