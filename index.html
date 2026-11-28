@@ -5,9 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Finances">
+<meta name="apple-mobile-web-app-title" content="PFC">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Finances</title>
+<title>PFC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&display=swap" rel="stylesheet">
 <script>
 try {
   var storedTheme = localStorage.getItem("finance_app_theme");
@@ -30,11 +33,12 @@ button:active:not(:disabled){transform:scale(.97)}
 .pos{color:var(--good)}
 .neg{color:var(--bad)}
 .ico{width:20px;height:20px;flex-shrink:0}
+.wordmark{font-family:"Fraunces",Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:-.01em}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);transition:border-color .25s,background-color .25s}
 .card h2{margin:0 0 6px;font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .app{display:flex;min-height:100vh}
 .sidebar{display:none;width:230px;flex-shrink:0;padding:28px 16px;border-right:1px solid var(--line);position:sticky;top:0;height:100vh}
-.brand{font-weight:800;font-size:20px;padding:0 12px 24px}
+.brand{font-size:34px;line-height:1;padding:0 12px 26px}
 .nav button{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;margin-bottom:4px;border:1px solid transparent;border-radius:10px;background:none;color:var(--muted);font-weight:600;cursor:pointer;text-align:left}
 .nav button.active{background:var(--card);color:var(--accent);border-color:var(--line)}
 .main{flex:1;min-width:0;padding:20px 16px calc(96px + env(safe-area-inset-bottom))}
@@ -69,7 +73,8 @@ button:active:not(:disabled){transform:scale(.97)}
 .filter-grid label{display:block;min-width:0;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .filter-grid input,.filter-grid select{display:block;width:100%;min-width:0;height:46px;margin-top:6px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background-color:var(--bg);color:var(--text);font-size:16px;text-align:left;-webkit-appearance:none;appearance:none}
 .filter-grid select{padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238d99b0' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
-.filter-grid input[type="date"]::-webkit-date-and-time-value{text-align:left}
+.filter-grid input[type="date"]{display:flex;align-items:center;line-height:44px}
+.filter-grid input[type="date"]::-webkit-date-and-time-value{text-align:left;margin:0;min-height:44px;display:flex;align-items:center}
 .date-row{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow)}
@@ -110,6 +115,7 @@ button:active:not(:disabled){transform:scale(.97)}
 .setup{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
 .setup-card{width:100%;max-width:440px;animation:cardIn .5s cubic-bezier(.2,.7,.2,1) both}
 .setup-card h1{margin:0 0 8px;font-size:24px}
+.setup-card h1 .wordmark{font-size:1.2em}
 .setup-card label{display:block;margin-top:14px;font-weight:600;font-size:14px}
 .setup-card input{display:block;width:100%;margin-top:6px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font-size:16px}
 .error{color:var(--bad);min-height:20px;margin:12px 0 0;font-size:14px}
@@ -151,7 +157,7 @@ main>section.entering{animation:viewIn .3s ease both}
 
 <div id="setup" class="setup hidden">
   <div class="card setup-card">
-    <h1>Connect your finances</h1>
+    <h1>Connect to <span class="wordmark">PFC</span></h1>
     <p class="muted">Enter the web app URL and a one-time code from your primary device, or your secret key. This device then gets its own private access.</p>
     <label>Web app URL
       <input id="inputUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -166,7 +172,7 @@ main>section.entering{animation:viewIn .3s ease both}
 
 <div id="lock" class="setup hidden">
   <div class="card setup-card" style="text-align:center">
-    <h1>Finances is locked</h1>
+    <h1><span class="wordmark">PFC</span> is locked</h1>
     <p class="muted">Use Touch ID or Face ID to open it.</p>
     <button id="unlockBtn" class="primary">Unlock</button>
     <p id="lockMessage" class="error"></p>
@@ -176,7 +182,7 @@ main>section.entering{animation:viewIn .3s ease both}
 
 <div id="shell" class="app hidden">
   <aside class="sidebar">
-    <div class="brand">Finances</div>
+    <div class="brand"><span class="wordmark">PFC</span></div>
     <nav class="nav">
       <button data-view="home" class="active"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Home</button>
       <button data-view="transactions"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>Transactions</button>
@@ -614,7 +620,7 @@ async function enableLock() {
   var cred = await navigator.credentials.create({
     publicKey: {
       challenge: randomBytes(32),
-      rp: { name: "Finances", id: location.hostname },
+      rp: { name: "PFC", id: location.hostname },
       user: { id: randomBytes(16), name: "owner", displayName: "Owner" },
       pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
       authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "preferred" },
@@ -1469,8 +1475,8 @@ async function loadDevices() {
 
     $("pairCard").classList.toggle("hidden", !isPrimary);
     $("devNote").textContent = isPrimary
-      ? "These devices can open your finances. Remove one to cut its access."
-      : "These devices can open your finances. Only the primary device can remove devices or create codes.";
+      ? "These devices can open PFC. Remove one to cut its access."
+      : "These devices can open PFC. Only the primary device can remove devices or create codes.";
 
     $("deviceList").innerHTML = list.map(function (d) {
       var isMe = d.id === me;
