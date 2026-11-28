@@ -37,10 +37,19 @@ button:active:not(:disabled){transform:scale(.97)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);transition:border-color .25s,background-color .25s}
 .card h2{margin:0 0 6px;font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .app{display:flex;min-height:100vh}
-.sidebar{display:none;width:230px;flex-shrink:0;padding:28px 16px;border-right:1px solid var(--line);position:sticky;top:0;height:100vh}
-.brand{font-size:34px;line-height:1;padding:0 12px 26px}
+.sidebar{display:none;width:230px;flex-shrink:0;padding:28px 16px;border-right:1px solid var(--line);position:sticky;top:0;height:100vh;z-index:20;transition:width .28s cubic-bezier(.2,.7,.2,1),padding .28s cubic-bezier(.2,.7,.2,1)}
+.sb-toggle{position:absolute;top:50%;right:-14px;transform:translateY(-50%);width:28px;height:28px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:var(--shadow)}
+.sb-toggle:active:not(:disabled){transform:translateY(-50%) scale(.92)}
+.sb-toggle .ico{width:14px;height:14px;transition:transform .28s cubic-bezier(.2,.7,.2,1)}
+.app.collapsed .sb-toggle .ico{transform:rotate(180deg)}
+.app.collapsed .sidebar{width:72px;padding:28px 10px}
+.app.collapsed .brand{font-size:22px;text-align:center;padding:4px 0 24px}
+.app.collapsed .nav button{justify-content:center;gap:0;padding:12px 0}
+.app.collapsed .lbl{display:none}
+.brand{font-size:34px;line-height:1;padding:0 12px 26px;white-space:nowrap}
 .nav button{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;margin-bottom:4px;border:1px solid transparent;border-radius:10px;background:none;color:var(--muted);font-weight:600;cursor:pointer;text-align:left}
 .nav button.active{background:var(--card);color:var(--accent);border-color:var(--line)}
+.lbl{white-space:nowrap}
 .main{flex:1;min-width:0;padding:20px 16px calc(96px + env(safe-area-inset-bottom))}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .top h1{margin:0;font-size:26px}
@@ -180,6 +189,7 @@ main>section.entering{animation:viewIn .3s ease both}
 .chip:not(.active):hover{border-color:var(--accent)}
 .ghost:hover:not(:disabled){border-color:var(--accent)}
 .icon-btn:hover{border-color:var(--accent);color:var(--accent)}
+.sb-toggle:hover{border-color:var(--accent);color:var(--accent)}
 .danger:hover:not(:disabled){border-color:var(--bad)}
 .primary:hover:not(:disabled){opacity:.92}
 .seg button:not(.active):hover{color:var(--accent)}
@@ -234,13 +244,14 @@ main>section.entering{animation:viewIn .3s ease both}
 
 <div id="shell" class="app hidden">
   <aside class="sidebar">
-    <div class="brand"><span class="wordmark">PFC</span></div>
+    <button id="sbToggle" class="sb-toggle" aria-label="Collapse menu" aria-expanded="true" title="Collapse menu"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <div class="brand"><span class="wordmark" id="brandMark">PFC</span></div>
     <nav class="nav">
-      <button data-view="home" class="active"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Home</button>
-      <button data-view="transactions"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>Transactions</button>
-      <button data-view="statistics"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 20V11M12 20V4M18 20v-6"/><path d="M3 20h18"/></svg>Statistics</button>
-      <button data-view="budget"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Budget</button>
-      <button data-view="settings"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3"/><circle cx="15" cy="6" r="2"/><path d="M4 12h3M11 12h9"/><circle cx="9" cy="12" r="2"/><path d="M4 18h11M19 18h1"/><circle cx="17" cy="18" r="2"/></svg>Settings</button>
+      <button data-view="home" class="active" title="Home" aria-label="Home"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span class="lbl">Home</span></button>
+      <button data-view="transactions" title="Transactions" aria-label="Transactions"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg><span class="lbl">Transactions</span></button>
+      <button data-view="statistics" title="Statistics" aria-label="Statistics"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 20V11M12 20V4M18 20v-6"/><path d="M3 20h18"/></svg><span class="lbl">Statistics</span></button>
+      <button data-view="budget" title="Budget" aria-label="Budget"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span class="lbl">Budget</span></button>
+      <button data-view="settings" title="Settings" aria-label="Settings"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3"/><circle cx="15" cy="6" r="2"/><path d="M4 12h3M11 12h9"/><circle cx="9" cy="12" r="2"/><path d="M4 18h11M19 18h1"/><circle cx="17" cy="18" r="2"/></svg><span class="lbl">Settings</span></button>
     </nav>
   </aside>
 
@@ -288,24 +299,7 @@ main>section.entering{animation:viewIn .3s ease both}
         </div>
       </div>
 
-      <div class="summary">
-        <div class="stat"><div class="k">Income</div><div id="sumIncome" class="v pos">–</div></div>
-        <div class="stat"><div class="k">Expenses</div><div id="sumExpenses" class="v neg">–</div></div>
-        <div class="stat"><div class="k">Debt payments</div><div id="sumDebt" class="v">–</div></div>
-        <div class="stat"><div class="k">Net</div><div id="sumNet" class="v">–</div></div>
-      </div>
-
-      <div class="grid">
-        <div class="card wide">
-          <h2>Expenses by category</h2>
-          <div class="cat-layout">
-            <div id="byCategory" class="cat-list scroll"></div>
-            <div id="pieWrap" class="pie-wrap">
-              <svg id="pieSvg" viewBox="0 0 200 200" role="img" aria-label="Expenses by category chart"></svg>
-              <div class="pie-center"><div id="pieValue" class="pie-value">–</div><div id="pieLabel" class="pie-label muted small"></div></div>
-            </div>
-          </div>
-        </div>
+      <div class="grid" style="margin-top:16px">
         <div class="card wide">
           <h2 id="listTitle">Transactions</h2>
           <div id="txList"></div>
@@ -364,12 +358,18 @@ main>section.entering{animation:viewIn .3s ease both}
           </div>
           <div class="legend"><span><i class="dot" style="background:var(--good)"></i>Income</span><span><i class="dot" style="background:var(--bad)"></i>Expenses</span></div>
         </div>
-        <div class="card">
+        <div class="card wide">
           <h2>Spending by category</h2>
           <p id="statCatsNote" class="muted small" style="margin:0 0 6px"></p>
-          <div id="statCats" class="scroll"></div>
+          <div class="cat-layout">
+            <div id="statCats" class="cat-list scroll"></div>
+            <div id="pieWrap" class="pie-wrap">
+              <svg id="pieSvg" viewBox="0 0 200 200" role="img" aria-label="Spending by category chart"></svg>
+              <div class="pie-center"><div id="pieValue" class="pie-value">–</div><div id="pieLabel" class="pie-label muted small"></div></div>
+            </div>
+          </div>
         </div>
-        <div class="card"><h2>Largest expenses</h2><div id="statTop"></div></div>
+        <div class="card wide"><h2>Largest expenses</h2><div id="statTop"></div></div>
       </div>
     </section>
 
@@ -463,12 +463,13 @@ var KEY_TOKEN = "finance_app_token";
 var KEY_DEVICE = "finance_app_device";
 var KEY_LOCK = "finance_app_lock";
 var KEY_THEME = "finance_app_theme";
+var KEY_SIDEBAR = "finance_app_sidebar";
 var LOCK_AFTER_HIDDEN = 60000;
 var IDLE_LOCK = 300000;
 var TX_PAGE_SIZE = 10;
 var CARD_NAME = "didi credit card";
-var PALETTE = ["#4f7cff", "#2fbf9b", "#f5a524", "#ef6c8b", "#8a6cf0", "#37b4e3", "#ee8a5a", "#7ccb6e"];
-var OTHER_COLOR = "#94a3b8";
+var PALETTE_LIGHT = ["#1e3a8a", "#1d4ed8", "#2563eb", "#3b82f6", "#60a5fa", "#93c5fd", "#bfdbfe"];
+var PALETTE_DARK = ["#1d4ed8", "#2563eb", "#3b82f6", "#60a5fa", "#93c5fd", "#bfdbfe", "#dbeafe"];
 var VIEWS = ["home", "transactions", "statistics", "budget", "settings"];
 var TITLES = { home: "Home", transactions: "Transactions", statistics: "Statistics", budget: "Budget", settings: "Settings" };
 var TYPE_OPTIONS = [["all", "All types"], ["debt payment", "Debt payment"], ["expense", "Expense"], ["income", "Income"], ["transfer", "Transfer"]];
@@ -613,6 +614,52 @@ function renderTheme() {
   document.querySelectorAll("#themeSeg button").forEach(function (b) {
     b.classList.toggle("active", b.dataset.theme === t);
   });
+}
+
+function isDark() {
+  var t = themePref();
+  if (t === "dark") return true;
+  if (t === "light") return false;
+  return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+}
+
+function otherColor() {
+  return isDark() ? "#475569" : "#cbd5e1";
+}
+
+function sliceLimit(count) {
+  return count > 7 ? 6 : count;
+}
+
+function colorFor(i, count) {
+  var pal = isDark() ? PALETTE_DARK : PALETTE_LIGHT;
+  return i < sliceLimit(count) ? pal[i] : otherColor();
+}
+
+function buildSlices(cats) {
+  var limit = sliceLimit(cats.length);
+  var slices = cats.slice(0, limit).map(function (c, i) {
+    return { name: c.name, amount: c.amount, color: colorFor(i, cats.length) };
+  });
+  if (cats.length > limit) {
+    var other = 0;
+    cats.slice(limit).forEach(function (c) {
+      other += c.amount;
+    });
+    slices.push({ name: "Other", amount: other, color: otherColor() });
+  }
+  return slices;
+}
+
+function paintSidebar() {
+  var collapsed = getSetting(KEY_SIDEBAR) === "1";
+  $("shell").classList.toggle("collapsed", collapsed);
+  $("brandMark").textContent = collapsed ? "P" : "PFC";
+  var b = $("sbToggle");
+  var label = collapsed ? "Expand menu" : "Collapse menu";
+  b.setAttribute("aria-expanded", collapsed ? "false" : "true");
+  b.setAttribute("aria-label", label);
+  b.title = label;
 }
 
 function playEnter(name) {
@@ -1135,26 +1182,6 @@ function applyPreset(name) {
   renderTransactions();
 }
 
-function colorFor(i, count) {
-  var limit = count > 8 ? 7 : count;
-  return i < limit ? PALETTE[i] : OTHER_COLOR;
-}
-
-function buildSlices(cats) {
-  var limit = cats.length > 8 ? 7 : cats.length;
-  var slices = cats.slice(0, limit).map(function (c, i) {
-    return { name: c.name, amount: c.amount, color: PALETTE[i] };
-  });
-  if (cats.length > limit) {
-    var other = 0;
-    cats.slice(limit).forEach(function (c) {
-      other += c.amount;
-    });
-    slices.push({ name: "Other", amount: other, color: OTHER_COLOR });
-  }
-  return slices;
-}
-
 function resetPie() {
   $("pieValue").textContent = money(pieState.total);
   $("pieLabel").textContent = "Total expenses";
@@ -1222,43 +1249,6 @@ function renderTransactions() {
   }).sort(function (a, b) {
     return new Date(b.date) - new Date(a.date);
   });
-
-  var income = 0;
-  var expenses = 0;
-  var debt = 0;
-  var byCategory = {};
-  list.forEach(function (t) {
-    var kind = String(t.type).toLowerCase();
-    var amount = t.amount || 0;
-    if (kind === "income") income += amount;
-    if (kind === "debt payment") debt += amount;
-    if (kind === "expense") {
-      expenses += amount;
-      var name = t.category && t.category !== "N/A" ? t.category : "Uncategorized";
-      byCategory[name] = (byCategory[name] || 0) + amount;
-    }
-  });
-  var net = income - expenses - debt;
-
-  setMoney("sumIncome", income);
-  setMoney("sumExpenses", expenses);
-  setMoney("sumDebt", debt);
-  setMoney("sumNet", net);
-  $("sumNet").className = "v" + (net < 0 ? " neg" : net > 0 ? " pos" : "");
-
-  var cats = Object.keys(byCategory).map(function (name) {
-    return { name: name, amount: byCategory[name] };
-  }).sort(function (a, b) {
-    return b.amount - a.amount;
-  });
-
-  $("byCategory").innerHTML = cats.map(function (c, i) {
-    var pct = expenses > 0 ? (c.amount / expenses) * 100 : 0;
-    var color = colorFor(i, cats.length);
-    return '<div class="cat"><div class="meta"><span><i class="dot" style="background:' + color + '"></i>' + esc(c.name) + "</span><span>" + money(c.amount) + '</span></div><div class="bar"><div style="width:' + pct.toFixed(1) + "%;background:" + color + '"></div></div><div class="muted small">' + pct.toFixed(0) + "% of expenses</div></div>";
-  }).join("") || '<p class="muted">No expenses in this range.</p>';
-
-  drawPie(buildSlices(cats), expenses);
 
   var total = list.length;
   var pages = Math.max(1, Math.ceil(total / TX_PAGE_SIZE));
@@ -1635,6 +1625,8 @@ function renderStatistics() {
     return '<div class="cat"><div class="meta"><span><i class="dot" style="background:' + color + '"></i>' + esc(c.name) + "</span><span>" + money(c.amount) + '</span></div><div class="bar"><div style="width:' + pct.toFixed(1) + "%;background:" + color + '"></div></div><div class="small muted" style="display:flex;justify-content:space-between"><span>' + pct.toFixed(0) + "% of expenses</span>" + delta + "</div></div>";
   }).join("") || '<p class="muted">No expenses in this range.</p>';
 
+  drawPie(buildSlices(cats), expenses);
+
   var top = list.filter(function (t) {
     return String(t.type).toLowerCase() === "expense";
   }).sort(function (a, b) {
@@ -1879,6 +1871,7 @@ document.querySelectorAll("#themeSeg button").forEach(function (b) {
     setSetting(KEY_THEME, t === "device" ? "" : t);
     applyTheme(t);
     renderTheme();
+    if (state) renderStatistics();
   });
 });
 
@@ -1902,6 +1895,14 @@ $("txNext").addEventListener("click", function () {
   txPage++;
   renderTransactions();
   scrollToList();
+});
+
+$("sbToggle").addEventListener("click", function () {
+  setSetting(KEY_SIDEBAR, getSetting(KEY_SIDEBAR) === "1" ? "" : "1");
+  paintSidebar();
+  setTimeout(function () {
+    if (state && !$("view-statistics").classList.contains("hidden")) renderStatistics();
+  }, 320);
 });
 
 $("pieSvg").addEventListener("mouseover", function (e) {
@@ -2076,6 +2077,7 @@ setInterval(function () {
   }
 }, 60000);
 
+paintSidebar();
 showView("home");
 start();
 </script>
