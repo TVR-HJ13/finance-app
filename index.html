@@ -15,13 +15,15 @@
 html,body{margin:0;min-height:100%}
 body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 button,input,select{font:inherit}
+button{transition:background-color .2s,color .2s,border-color .2s,transform .12s,opacity .2s}
+button:active:not(:disabled){transform:scale(.97)}
 .hidden{display:none !important}
 .muted{color:var(--muted)}
 .small{font-size:13px}
 .pos{color:var(--good)}
 .neg{color:var(--bad)}
 .ico{width:20px;height:20px;flex-shrink:0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;transition:border-color .25s}
 .card h2{margin:0 0 6px;font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .app{display:flex;min-height:100vh}
 .sidebar{display:none;width:230px;flex-shrink:0;padding:28px 16px;border-right:1px solid var(--line);position:sticky;top:0;height:100vh}
@@ -87,19 +89,45 @@ button,input,select{font:inherit}
 .c-line{stroke:var(--line)}
 .tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
 .tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:var(--muted);font-size:11px;font-weight:600;padding:6px 0;cursor:pointer}
-.tabbar .ico{width:22px;height:22px}
+.tabbar .ico{width:22px;height:22px;transition:transform .25s cubic-bezier(.2,.7,.2,1)}
 .tabbar button.active{color:var(--accent)}
+.tabbar button.active .ico{transform:translateY(-2px) scale(1.1)}
 .foot{margin-top:28px;text-align:center}
 .setup{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
-.setup-card{width:100%;max-width:440px}
+.setup-card{width:100%;max-width:440px;animation:cardIn .5s cubic-bezier(.2,.7,.2,1) both}
 .setup-card h1{margin:0 0 8px;font-size:24px}
 .setup-card label{display:block;margin-top:14px;font-weight:600;font-size:14px}
 .setup-card input{display:block;width:100%;margin-top:6px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font-size:16px}
 .error{color:var(--bad);min-height:20px;margin:12px 0 0;font-size:14px}
+#progress{position:fixed;top:0;left:0;right:0;height:2px;overflow:hidden;opacity:0;transition:opacity .25s;z-index:50;pointer-events:none}
+#progress::before{content:"";display:block;height:100%;width:40%;background:var(--accent);animation:slideBar 1.1s ease-in-out infinite}
+body.loading #progress{opacity:1}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes cardIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes rowIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+@keyframes growW{from{width:0}}
+@keyframes barUp{from{transform:scaleY(0)}}
+@keyframes slideBar{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+main>section.entering{animation:viewIn .3s ease both}
+.entering .card,.entering .stat{animation:cardIn .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*55ms)}
+.entering .row{animation:rowIn .4s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--r,0)*35ms + 150ms)}
+.entering .bar div{animation:growW .9s cubic-bezier(.2,.7,.2,1) both;animation-delay:.25s}
+.entering svg rect.c-good,.entering svg rect.c-bad{transform-box:fill-box;transform-origin:50% 100%;animation:barUp .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--b,0)*14ms + 250ms)}
+@media (hover:hover){
+.nav button:not(.active):hover{background:var(--card);color:var(--text)}
+.chip:not(.active):hover{border-color:var(--accent)}
+.ghost:hover{border-color:var(--accent)}
+.danger:hover:not(:disabled){border-color:var(--bad)}
+.primary:hover:not(:disabled){opacity:.92}
+.card:hover{border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
 @media (min-width:900px){.sidebar{display:block}.tabbar{display:none}.main{padding:32px 40px 48px}}
 </style>
 </head>
 <body>
+
+<div id="progress"></div>
 
 <div id="setup" class="setup hidden">
   <div class="card setup-card">
@@ -305,10 +333,13 @@ var stat = { preset: "month", group: "day" };
 var resizeTimer = null;
 var pairTimer = null;
 var pollTimer = null;
+var enterTimer = null;
 var myRole = "Member";
 var locked = false;
 var lastActivity = Date.now();
 var hiddenAt = 0;
+var currentView = "home";
+var reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
 function $(id) {
   return document.getElementById(id);
@@ -324,6 +355,32 @@ function money(n) {
   if (n === null || n === undefined || isNaN(n)) return "–";
   var sign = n < 0 ? "-" : "";
   return sign + "$" + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function setMoney(id, value) {
+  var el = $(id);
+  if (value === null || value === undefined || isNaN(value)) {
+    cancelAnimationFrame(el._raf);
+    el._val = null;
+    el.textContent = "–";
+    return;
+  }
+  var from = typeof el._val === "number" ? el._val : 0;
+  el._val = value;
+  cancelAnimationFrame(el._raf);
+  if (reduceMotion || from === value) {
+    el.textContent = money(value);
+    return;
+  }
+  var start = performance.now();
+  var duration = 700;
+  function step(now) {
+    var t = Math.min(1, (now - start) / duration);
+    var eased = 1 - Math.pow(1 - t, 3);
+    el.textContent = money(from + (value - from) * eased);
+    if (t < 1) el._raf = requestAnimationFrame(step);
+  }
+  el._raf = requestAnimationFrame(step);
 }
 
 function axisMoney(n) {
@@ -388,6 +445,36 @@ function setSetting(name, value) {
   try {
     localStorage.setItem(name, value);
   } catch (e) {}
+}
+
+function playEnter(name) {
+  if (reduceMotion) return;
+  var section = $("view-" + name);
+  if (!section) return;
+  clearTimeout(enterTimer);
+  VIEWS.forEach(function (v) {
+    $("view-" + v).classList.remove("entering");
+  });
+  var i = 0;
+  section.querySelectorAll(".card, .stat").forEach(function (el) {
+    el.style.setProperty("--i", i);
+    i++;
+  });
+  var parents = [];
+  section.querySelectorAll(".row").forEach(function (row) {
+    var p = row.parentElement;
+    if (parents.indexOf(p) === -1) {
+      parents.push(p);
+      p._n = 0;
+    }
+    row.style.setProperty("--r", Math.min(p._n, 12));
+    p._n++;
+  });
+  void section.offsetWidth;
+  section.classList.add("entering");
+  enterTimer = setTimeout(function () {
+    section.classList.remove("entering");
+  }, 1600);
 }
 
 function randomBytes(n) {
@@ -541,6 +628,7 @@ function forgetDevice(message) {
 }
 
 function showView(name) {
+  currentView = name;
   VIEWS.forEach(function (v) {
     $("view-" + v).classList.toggle("hidden", v !== name);
   });
@@ -555,6 +643,7 @@ function showView(name) {
     renderSecurity();
     if (getSetting(KEY_TOKEN)) loadDevices();
   }
+  if (state) playEnter(name);
 }
 
 function setStatus(text) {
@@ -597,7 +686,9 @@ async function loadData() {
     showSetup("");
     return;
   }
+  var first = !state;
   setStatus("Updating...");
+  document.body.classList.add("loading");
   try {
     var json = await api("data");
     if (json.status !== "success") throw new Error(json.message || "Unknown error");
@@ -605,6 +696,7 @@ async function loadData() {
     showApp();
     render();
     setStatus("Updated " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }));
+    if (first) playEnter(currentView);
   } catch (err) {
     if (err.message === "Unauthorized") return;
     if (state) {
@@ -612,6 +704,8 @@ async function loadData() {
     } else {
       showSetup("Could not connect: " + err.message);
     }
+  } finally {
+    document.body.classList.remove("loading");
   }
 }
 
@@ -672,7 +766,7 @@ function renderHome() {
     return sum + (a.balance || 0);
   }, 0);
 
-  $("totalAvailable").textContent = money(total);
+  setMoney("totalAvailable", total);
   $("totalAvailable").className = "big" + (total < 0 ? " neg" : "");
 
   $("accounts").innerHTML = accounts.map(function (a) {
@@ -867,10 +961,10 @@ function renderTransactions() {
   });
   var net = income - expenses - debt;
 
-  $("sumIncome").textContent = money(income);
-  $("sumExpenses").textContent = money(expenses);
-  $("sumDebt").textContent = money(debt);
-  $("sumNet").textContent = money(net);
+  setMoney("sumIncome", income);
+  setMoney("sumExpenses", expenses);
+  setMoney("sumDebt", debt);
+  setMoney("sumNet", net);
   $("sumNet").className = "v" + (net < 0 ? " neg" : net > 0 ? " pos" : "");
 
   var cats = Object.keys(byCategory).map(function (name) {
@@ -1014,13 +1108,14 @@ function drawFlow(buckets, group, multiYear) {
     var cx = ml + slot * (i + 0.5);
     var label = bucketLabel(b, group, multiYear);
     var tip = (group === "week" ? "Week of " : "") + label;
+    var delay = Math.min(i, 30);
     if (b.income > 0) {
       var ih = Math.max((b.income / yMax) * ph, 1);
-      parts.push('<rect class="c-good" x="' + (cx - bw - 0.5).toFixed(1) + '" y="' + (mt + ph - ih).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + ih.toFixed(1) + '" rx="' + rx + '"><title>' + esc(tip + " · Income " + money(b.income)) + "</title></rect>");
+      parts.push('<rect class="c-good" style="--b:' + delay + '" x="' + (cx - bw - 0.5).toFixed(1) + '" y="' + (mt + ph - ih).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + ih.toFixed(1) + '" rx="' + rx + '"><title>' + esc(tip + " · Income " + money(b.income)) + "</title></rect>");
     }
     if (b.expenses > 0) {
       var eh = Math.max((b.expenses / yMax) * ph, 1);
-      parts.push('<rect class="c-bad" x="' + (cx + 0.5).toFixed(1) + '" y="' + (mt + ph - eh).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + eh.toFixed(1) + '" rx="' + rx + '"><title>' + esc(tip + " · Expenses " + money(b.expenses)) + "</title></rect>");
+      parts.push('<rect class="c-bad" style="--b:' + delay + '" x="' + (cx + 0.5).toFixed(1) + '" y="' + (mt + ph - eh).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + eh.toFixed(1) + '" rx="' + rx + '"><title>' + esc(tip + " · Expenses " + money(b.expenses)) + "</title></rect>");
     }
     if (i % every === 0) {
       parts.push('<text class="c-muted" x="' + cx.toFixed(1) + '" y="' + (h - 8) + '" text-anchor="middle" font-size="11">' + esc(label) + "</text>");
@@ -1074,12 +1169,12 @@ function renderStatistics() {
   });
   var net = income - expenses - debt;
 
-  $("stIncome").textContent = money(income);
-  $("stExpenses").textContent = money(expenses);
-  $("stDebt").textContent = money(debt);
-  $("stNet").textContent = money(net);
+  setMoney("stIncome", income);
+  setMoney("stExpenses", expenses);
+  setMoney("stDebt", debt);
+  setMoney("stNet", net);
   $("stNet").className = "v" + (net < 0 ? " neg" : net > 0 ? " pos" : "");
-  $("stAvg").textContent = money(expenses / days);
+  setMoney("stAvg", expenses / days);
 
   var buckets = makeBuckets(from, to, group);
   var index = {};
@@ -1174,11 +1269,11 @@ function renderBudget() {
   $("budDays").textContent = String(daysLeft);
 
   if (!budgets.length) {
-    $("budToday").textContent = "–";
+    setMoney("budToday", null);
     $("budTodaySub").textContent = "";
-    $("budTotal").textContent = "–";
-    $("budSpent").textContent = "–";
-    $("budLeft").textContent = "–";
+    setMoney("budTotal", null);
+    setMoney("budSpent", null);
+    setMoney("budLeft", null);
     $("budCards").innerHTML = '<div class="card placeholder wide">No budgets yet. Add a Monthly Budget next to an expense category in the Categories tab of your sheet.</div>';
     $("budNote").textContent = "";
     return;
@@ -1228,11 +1323,11 @@ function renderBudget() {
   });
 
   $("budCards").innerHTML = cards.join("");
-  $("budToday").textContent = money(totalAllowance);
+  setMoney("budToday", totalAllowance);
   $("budTodaySub").textContent = "Spent today in budgeted categories: " + money(totalToday);
-  $("budTotal").textContent = money(totalBudget);
-  $("budSpent").textContent = money(totalSpent);
-  $("budLeft").textContent = money(totalBudget - totalSpent);
+  setMoney("budTotal", totalBudget);
+  setMoney("budSpent", totalSpent);
+  setMoney("budLeft", totalBudget - totalSpent);
   $("budLeft").className = "v" + (totalBudget - totalSpent < 0 ? " neg" : "");
 
   var other = 0;
