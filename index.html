@@ -93,6 +93,7 @@ button:active:not(:disabled){transform:scale(.97)}
 .filter-grid input[type="date"]::-webkit-date-and-time-value{text-align:left;margin:0;min-height:44px;display:flex;align-items:center}
 .date-row{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.summary.one{grid-template-columns:minmax(0,280px)}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow)}
 .stat .k{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .stat .v{font-size:22px;font-weight:800;margin-top:4px}
@@ -153,17 +154,22 @@ button:active:not(:disabled){transform:scale(.97)}
 .tip-r{display:flex;align-items:center;justify-content:space-between;gap:14px;color:var(--muted);line-height:1.6}
 .tip-r b{color:var(--text)}
 .ln{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0}
-.ln-in{stroke:var(--good)}
-.ln-ex{stroke:var(--bad)}
-.dt-in{fill:var(--good)}
-.dt-ex{fill:var(--bad)}
-.hv-in{fill:var(--card);stroke:var(--good);stroke-width:2}
-.hv-ex{fill:var(--card);stroke:var(--bad);stroke-width:2}
+.ln-good{stroke:var(--good)}
+.ln-bad{stroke:var(--bad)}
+.ln-accent{stroke:var(--accent)}
+.dt-good{fill:var(--good)}
+.dt-bad{fill:var(--bad)}
+.dt-accent{fill:var(--accent)}
+.hv-good{fill:var(--card);stroke:var(--good);stroke-width:2}
+.hv-bad{fill:var(--card);stroke:var(--bad);stroke-width:2}
+.hv-accent{fill:var(--card);stroke:var(--accent);stroke-width:2}
 .hv-line{stroke:var(--muted);opacity:.5}
-.st-in-a{stop-color:var(--good);stop-opacity:.30}
-.st-in-b{stop-color:var(--good);stop-opacity:0}
-.st-ex-a{stop-color:var(--bad);stop-opacity:.26}
-.st-ex-b{stop-color:var(--bad);stop-opacity:0}
+.st-good-a{stop-color:var(--good);stop-opacity:.30}
+.st-good-b{stop-color:var(--good);stop-opacity:0}
+.st-bad-a{stop-color:var(--bad);stop-opacity:.26}
+.st-bad-b{stop-color:var(--bad);stop-opacity:0}
+.st-accent-a{stop-color:var(--accent);stop-opacity:.28}
+.st-accent-b{stop-color:var(--accent);stop-opacity:0}
 .zone{fill:transparent;cursor:crosshair}
 .tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
 .tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:var(--muted);font-size:11px;font-weight:600;padding:6px 0;cursor:pointer}
@@ -342,7 +348,7 @@ main>section.entering{animation:viewIn .3s ease both}
           </div>
           <label>Type<select id="sType"></select></label>
           <label>Account<select id="sAccount"></select></label>
-          <label class="span2">Category<select id="sCategory"></select></label>
+          <label id="sCatLabel" class="span2">Category<select id="sCategory"></select></label>
         </div>
         <div class="seg-row">
           <span class="muted small">Group by</span>
@@ -354,18 +360,19 @@ main>section.entering{animation:viewIn .3s ease both}
         </div>
       </div>
 
-      <div class="summary">
-        <div class="stat"><div class="k">Income</div><div id="stIncome" class="v pos">–</div></div>
-        <div class="stat"><div class="k">Expenses</div><div id="stExpenses" class="v neg">–</div></div>
-        <div class="stat"><div class="k">Debt payments</div><div id="stDebt" class="v">–</div></div>
-        <div class="stat"><div class="k">Net</div><div id="stNet" class="v">–</div></div>
-        <div class="stat"><div class="k">Avg spent per day</div><div id="stAvg" class="v">–</div></div>
+      <div id="statSummary" class="summary">
+        <div id="bxIncome" class="stat"><div class="k">Income</div><div id="stIncome" class="v pos">–</div></div>
+        <div id="bxExpenses" class="stat"><div class="k">Expenses</div><div id="stExpenses" class="v neg">–</div></div>
+        <div id="bxDebt" class="stat"><div class="k">Debt payments</div><div id="stDebt" class="v">–</div></div>
+        <div id="bxTransfer" class="stat hidden"><div class="k">Transfers</div><div id="stTransfer" class="v">–</div></div>
+        <div id="bxNet" class="stat"><div class="k">Net</div><div id="stNet" class="v">–</div></div>
+        <div id="bxAvg" class="stat"><div class="k">Avg spent per day</div><div id="stAvg" class="v">–</div></div>
       </div>
 
       <div class="grid">
         <div class="card wide">
           <div class="card-head">
-            <h2>Income vs expenses</h2>
+            <h2 id="flowTitle">Income vs expenses</h2>
             <button id="flowToggle" class="icon-btn sm" aria-label="Expand chart with scrolling" title="Expand chart with scrolling"><svg id="flowToggleIco" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18"/><path d="M7 8l-4 4 4 4"/><path d="M17 8l4 4-4 4"/></svg></button>
           </div>
           <div class="chart-wrap">
@@ -373,20 +380,20 @@ main>section.entering{animation:viewIn .3s ease both}
             <div id="flowTip" class="tip hidden"></div>
           </div>
           <p id="flowHint" class="muted small hidden" style="margin:10px 0 0">Scroll sideways to see the whole range.</p>
-          <div class="legend"><span><i class="dot" style="background:var(--good)"></i>Income</span><span><i class="dot" style="background:var(--bad)"></i>Expenses</span></div>
+          <div id="flowLegend" class="legend"></div>
         </div>
-        <div class="card wide">
-          <h2>Spending by category</h2>
+        <div id="catCard" class="card wide">
+          <h2 id="catTitle">Spending by category</h2>
           <p id="statCatsNote" class="muted small" style="margin:0 0 6px"></p>
           <div class="cat-layout">
             <div id="statCats" class="cat-list scroll"></div>
             <div id="pieWrap" class="pie-wrap">
-              <svg id="pieSvg" viewBox="0 0 200 200" role="img" aria-label="Spending by category chart"></svg>
+              <svg id="pieSvg" viewBox="0 0 200 200" role="img" aria-label="Breakdown chart"></svg>
               <div class="pie-center"><div id="pieValue" class="pie-value">–</div><div id="pieLabel" class="pie-label muted small"></div></div>
             </div>
           </div>
         </div>
-        <div class="card wide"><h2>Largest expenses</h2><div id="statTop"></div></div>
+        <div class="card wide"><h2 id="topTitle">Largest expenses</h2><div id="statTop"></div></div>
       </div>
     </section>
 
@@ -495,6 +502,14 @@ var VIEWS = ["home", "transactions", "statistics", "budget", "settings"];
 var TITLES = { home: "Home", transactions: "Transactions", statistics: "Statistics", budget: "Budget", settings: "Settings" };
 var TYPE_OPTIONS = [["all", "All types"], ["debt payment", "Debt payment"], ["expense", "Expense"], ["income", "Income"], ["transfer", "Transfer"]];
 var SETTING_TABS = ["devices", "security", "appearance"];
+var FIELD = { "income": "income", "expense": "expense", "debt payment": "debt", "transfer": "transfer" };
+var TYPE_META = {
+  "all": { chartTitle: "Income vs expenses", catTitle: "Spending by category", topTitle: "Largest expenses", pieLabel: "Total expenses", of: "of expenses", topKind: "expense" },
+  "income": { chartTitle: "Income over time", catTitle: "", topTitle: "Largest income", pieLabel: "", of: "", topKind: "income", tone: "good", label: "Income", field: "income" },
+  "expense": { chartTitle: "Expenses over time", catTitle: "Spending by category", topTitle: "Largest expenses", pieLabel: "Total expenses", of: "of expenses", topKind: "expense", tone: "bad", label: "Expenses", field: "expense" },
+  "debt payment": { chartTitle: "Debt payments over time", catTitle: "Payments by debt", topTitle: "Largest payments", pieLabel: "Total paid", of: "of payments", topKind: "debt payment", tone: "accent", label: "Debt payments", field: "debt" },
+  "transfer": { chartTitle: "Transfers over time", catTitle: "Transfers by destination", topTitle: "Largest transfers", pieLabel: "Total transferred", of: "of transfers", topKind: "transfer", tone: "accent", label: "Transfers", field: "transfer" }
+};
 var state = null;
 var filtersReady = false;
 var stat = { preset: "month", group: "day" };
@@ -512,7 +527,7 @@ var txPage = 0;
 var flow = null;
 var flowPinned = -1;
 var flowExpanded = false;
-var pieState = { slices: [], total: 0, pinned: -1 };
+var pieState = { slices: [], total: 0, pinned: -1, label: "Total expenses" };
 var reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
 function $(id) {
@@ -1218,7 +1233,7 @@ function applyPreset(name) {
 
 function resetPie() {
   $("pieValue").textContent = money(pieState.total);
-  $("pieLabel").textContent = "Total expenses";
+  $("pieLabel").textContent = pieState.label;
 }
 
 function showPieSlice(i) {
@@ -1238,12 +1253,13 @@ function unpinPie() {
   resetPie();
 }
 
-function drawPie(slices, total) {
+function drawPie(slices, total, label) {
   var wrap = $("pieWrap");
   var svg = $("pieSvg");
   pieState.slices = slices;
   pieState.total = total;
   pieState.pinned = -1;
+  pieState.label = label;
   svg.classList.remove("has-sel");
   if (!slices.length || total <= 0) {
     svg.innerHTML = "";
@@ -1351,7 +1367,7 @@ function effectiveGroup(days) {
 }
 
 function newBucket(date, key) {
-  return { key: key, date: date, income: 0, expenses: 0 };
+  return { key: key, date: date, income: 0, expense: 0, debt: 0, transfer: 0 };
 }
 
 function bucketKeyFor(d, group) {
@@ -1437,6 +1453,17 @@ function smoothPath(pts) {
   return d;
 }
 
+function seriesFor(type) {
+  if (type === "all") {
+    return [
+      { field: "income", label: "Income", tone: "good" },
+      { field: "expense", label: "Expenses", tone: "bad" }
+    ];
+  }
+  var meta = TYPE_META[type];
+  return [{ field: meta.field, label: meta.label, tone: meta.tone }];
+}
+
 function hideFlowTip() {
   var hv = $("flowHover");
   if (hv) hv.style.display = "none";
@@ -1462,15 +1489,19 @@ function showFlowTip(i) {
   hv.style.display = "";
   $("hvLine").setAttribute("x1", x);
   $("hvLine").setAttribute("x2", x);
-  $("hvIn").setAttribute("cx", x);
-  $("hvIn").setAttribute("cy", flow.pIn[i].y);
-  $("hvEx").setAttribute("cx", x);
-  $("hvEx").setAttribute("cy", flow.pEx[i].y);
+  var highest = flow.h;
+  flow.series.forEach(function (s, k) {
+    var c = $("hv" + k);
+    c.setAttribute("cx", x);
+    c.setAttribute("cy", s.pts[i].y);
+    highest = Math.min(highest, s.pts[i].y);
+  });
 
   var tip = $("flowTip");
-  tip.innerHTML = '<div class="tip-t">' + esc(bucketTitle(b, flow.group)) + '</div>' +
-    '<div class="tip-r"><span><i class="dot" style="background:var(--good)"></i>Income</span><b>' + money(b.income) + "</b></div>" +
-    '<div class="tip-r"><span><i class="dot" style="background:var(--bad)"></i>Expenses</span><b>' + money(b.expenses) + "</b></div>";
+  var rows = flow.series.map(function (s) {
+    return '<div class="tip-r"><span><i class="dot" style="background:var(--' + s.tone + ')"></i>' + esc(s.label) + "</span><b>" + money(b[s.field]) + "</b></div>";
+  }).join("");
+  tip.innerHTML = '<div class="tip-t">' + esc(bucketTitle(b, flow.group)) + "</div>" + rows;
   tip.classList.remove("hidden");
 
   var px = AXIS_W + vx;
@@ -1479,7 +1510,6 @@ function showFlowTip(i) {
   var left = px + 14;
   if (left + tw > flow.total - 4) left = px - tw - 14;
   if (left < 4) left = 4;
-  var highest = Math.min(flow.pIn[i].y, flow.pEx[i].y);
   var top = highest - th - 10;
   if (top < 0) top = highest + 14;
   if (top + th > flow.h) top = Math.max(0, flow.h - th);
@@ -1492,17 +1522,19 @@ function onFlowScroll() {
   else hideFlowTip();
 }
 
-function drawFlow(buckets, group, multiYear) {
+function drawFlow(buckets, group, multiYear, series) {
   var el = $("chartFlow");
   flowPinned = -1;
   hideFlowTip();
   var max = 0;
   buckets.forEach(function (b) {
-    max = Math.max(max, b.income, b.expenses);
+    series.forEach(function (s) {
+      max = Math.max(max, b[s.field]);
+    });
   });
   if (max <= 0) {
     flow = null;
-    el.innerHTML = '<p class="muted">No income or expenses in this range.</p>';
+    el.innerHTML = '<p class="muted">Nothing to show in this range.</p>';
     updateFlowHint(false);
     return;
   }
@@ -1523,23 +1555,26 @@ function drawFlow(buckets, group, multiYear) {
   var slot = pw / n;
   var every = Math.max(1, Math.ceil(n / Math.max(2, Math.floor(plotW / 64))));
   var xs = [];
-  var pIn = [];
-  var pEx = [];
 
+  series.forEach(function (s) {
+    s.pts = [];
+  });
   buckets.forEach(function (b, i) {
     var x = padX + slot * (i + 0.5);
     xs.push(x);
-    pIn.push({ x: x, y: base - (b.income / yMax) * ph });
-    pEx.push({ x: x, y: base - (b.expenses / yMax) * ph });
+    series.forEach(function (s) {
+      s.pts.push({ x: x, y: base - (b[s.field] / yMax) * ph });
+    });
   });
-  flow = { buckets: buckets, group: group, xs: xs, pIn: pIn, pEx: pEx, total: total, h: h };
+  flow = { buckets: buckets, group: group, xs: xs, series: series, total: total, h: h };
 
   var parts = [];
   var axis = [];
-  parts.push('<defs>' +
-    '<linearGradient id="gIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" class="st-in-a"/><stop offset="100%" class="st-in-b"/></linearGradient>' +
-    '<linearGradient id="gEx" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" class="st-ex-a"/><stop offset="100%" class="st-ex-b"/></linearGradient>' +
-    "</defs>");
+  var defs = "<defs>";
+  series.forEach(function (s, k) {
+    defs += '<linearGradient id="g' + k + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" class="st-' + s.tone + '-a"/><stop offset="100%" class="st-' + s.tone + '-b"/></linearGradient>';
+  });
+  parts.push(defs + "</defs>");
 
   [0, 0.5, 1].forEach(function (f) {
     var y = base - f * ph;
@@ -1547,20 +1582,30 @@ function drawFlow(buckets, group, multiYear) {
     axis.push('<text class="c-muted" x="' + (AXIS_W - 8) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-size="11">' + axisMoney(f * yMax) + "</text>");
   });
 
+  var order = [];
+  series.forEach(function (s, k) {
+    order.unshift(k);
+  });
+
   if (n > 1) {
-    var exLine = smoothPath(pEx);
-    var inLine = smoothPath(pIn);
     var tail = " L" + xs[n - 1].toFixed(1) + " " + base + " L" + xs[0].toFixed(1) + " " + base + " Z";
-    parts.push('<path class="area" d="' + exLine + tail + '" fill="url(#gEx)"/>');
-    parts.push('<path class="area" d="' + inLine + tail + '" fill="url(#gIn)"/>');
-    parts.push('<path class="ln ln-ex" pathLength="1" d="' + exLine + '"/>');
-    parts.push('<path class="ln ln-in" pathLength="1" d="' + inLine + '"/>');
+    order.forEach(function (k) {
+      var s = series[k];
+      s.path = smoothPath(s.pts);
+      parts.push('<path class="area" d="' + s.path + tail + '" fill="url(#g' + k + ')"/>');
+    });
+    order.forEach(function (k) {
+      var s = series[k];
+      parts.push('<path class="ln ln-' + s.tone + '" pathLength="1" d="' + s.path + '"/>');
+    });
   }
 
   if (n <= 31 || flowExpanded) {
-    buckets.forEach(function (b, i) {
-      parts.push('<circle class="dt dt-ex" cx="' + xs[i].toFixed(1) + '" cy="' + pEx[i].y.toFixed(1) + '" r="2.8"/>');
-      parts.push('<circle class="dt dt-in" cx="' + xs[i].toFixed(1) + '" cy="' + pIn[i].y.toFixed(1) + '" r="2.8"/>');
+    order.forEach(function (k) {
+      var s = series[k];
+      s.pts.forEach(function (p) {
+        parts.push('<circle class="dt dt-' + s.tone + '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="2.8"/>');
+      });
     });
   }
 
@@ -1570,7 +1615,11 @@ function drawFlow(buckets, group, multiYear) {
     }
   });
 
-  parts.push('<g id="flowHover" style="display:none"><line id="hvLine" class="hv-line" x1="0" x2="0" y1="' + mt + '" y2="' + base + '" stroke-width="1" stroke-dasharray="3 3"/><circle id="hvEx" class="hv-ex" r="4.5" cx="0" cy="0"/><circle id="hvIn" class="hv-in" r="4.5" cx="0" cy="0"/></g>');
+  var hover = '<g id="flowHover" style="display:none"><line id="hvLine" class="hv-line" x1="0" x2="0" y1="' + mt + '" y2="' + base + '" stroke-width="1" stroke-dasharray="3 3"/>';
+  order.forEach(function (k) {
+    hover += '<circle id="hv' + k + '" class="hv-' + series[k].tone + '" r="4.5" cx="0" cy="0"/>';
+  });
+  parts.push(hover + "</g>");
 
   buckets.forEach(function (b, i) {
     parts.push('<rect class="zone" data-i="' + i + '" x="' + (padX + slot * i).toFixed(1) + '" y="' + mt + '" width="' + slot.toFixed(1) + '" height="' + ph + '"/>');
@@ -1578,7 +1627,7 @@ function drawFlow(buckets, group, multiYear) {
 
   el.innerHTML = '<div class="flow-split">' +
     '<div class="flow-axis"><svg width="' + AXIS_W + '" height="' + h + '" viewBox="0 0 ' + AXIS_W + " " + h + '" aria-hidden="true">' + axis.join("") + "</svg></div>" +
-    '<div id="flowScroll" class="hscroll' + (flowExpanded ? "" : " fit") + '"><svg width="' + plotW + '" height="' + h + '" viewBox="0 0 ' + plotW + " " + h + '" role="img" aria-label="Income and expenses line chart">' + parts.join("") + "</svg></div>" +
+    '<div id="flowScroll" class="hscroll' + (flowExpanded ? "" : " fit") + '"><svg width="' + plotW + '" height="' + h + '" viewBox="0 0 ' + plotW + " " + h + '" role="img" aria-label="Line chart">' + parts.join("") + "</svg></div>" +
     "</div>";
 
   var sc = $("flowScroll");
@@ -1591,18 +1640,62 @@ function drawFlow(buckets, group, multiYear) {
   }
 }
 
-function catTotals(list) {
+function breakdownKey(t, type) {
+  if (type === "debt payment") {
+    if (t.to && t.to !== "N/A") return t.to;
+    if (t.category && t.category !== "N/A") return t.category;
+    return "Other";
+  }
+  if (type === "transfer") {
+    return t.to && t.to !== "N/A" ? t.to : "Other";
+  }
+  return t.category && t.category !== "N/A" ? t.category : "Uncategorized";
+}
+
+function breakdownTotals(list, type) {
   var totals = {};
+  var want = type === "all" || type === "expense" ? "expense" : type;
   list.forEach(function (t) {
-    if (String(t.type).toLowerCase() !== "expense") return;
-    var name = t.category && t.category !== "N/A" ? t.category : "Uncategorized";
-    totals[name] = (totals[name] || 0) + (t.amount || 0);
+    if (String(t.type).toLowerCase() !== want) return;
+    var key = breakdownKey(t, type);
+    totals[key] = (totals[key] || 0) + (t.amount || 0);
   });
   return totals;
 }
 
+function setBoxes(type) {
+  var show = { bxIncome: false, bxExpenses: false, bxDebt: false, bxTransfer: false, bxNet: false, bxAvg: false };
+  if (type === "all") {
+    show.bxIncome = true;
+    show.bxExpenses = true;
+    show.bxDebt = true;
+    show.bxNet = true;
+    show.bxAvg = true;
+  } else if (type === "income") {
+    show.bxIncome = true;
+  } else if (type === "expense") {
+    show.bxExpenses = true;
+  } else if (type === "debt payment") {
+    show.bxDebt = true;
+  } else if (type === "transfer") {
+    show.bxTransfer = true;
+  }
+  var count = 0;
+  Object.keys(show).forEach(function (id) {
+    $(id).classList.toggle("hidden", !show[id]);
+    if (show[id]) count++;
+  });
+  $("statSummary").classList.toggle("one", count === 1);
+}
+
 function renderStatistics() {
   if (!state) return;
+
+  var type = $("sType").value || "all";
+  var meta = TYPE_META[type] || TYPE_META.all;
+  var catFilterOn = type === "all" || type === "expense";
+  $("sCatLabel").classList.toggle("hidden", !catFilterOn);
+  if (!catFilterOn) $("sCategory").value = "all";
 
   var range = statRange();
   var from = range.from;
@@ -1618,7 +1711,7 @@ function renderStatistics() {
   });
 
   var filters = {
-    type: $("sType").value || "all",
+    type: type,
     account: $("sAccount").value || "all",
     category: $("sCategory").value || "all"
   };
@@ -1628,21 +1721,31 @@ function renderStatistics() {
   var income = 0;
   var expenses = 0;
   var debt = 0;
+  var transfers = 0;
   list.forEach(function (t) {
     var kind = String(t.type).toLowerCase();
     var amount = t.amount || 0;
     if (kind === "income") income += amount;
     if (kind === "expense") expenses += amount;
     if (kind === "debt payment") debt += amount;
+    if (kind === "transfer") transfers += amount;
   });
   var net = income - expenses - debt;
 
+  setBoxes(type);
   setMoney("stIncome", income);
   setMoney("stExpenses", expenses);
   setMoney("stDebt", debt);
+  setMoney("stTransfer", transfers);
   setMoney("stNet", net);
   $("stNet").className = "v" + (net < 0 ? " neg" : net > 0 ? " pos" : "");
   setMoney("stAvg", expenses / days);
+
+  var series = seriesFor(type);
+  $("flowTitle").textContent = meta.chartTitle;
+  $("flowLegend").innerHTML = series.map(function (s) {
+    return '<span><i class="dot" style="background:var(--' + s.tone + ')"></i>' + esc(s.label) + "</span>";
+  }).join("");
 
   var buckets = makeBuckets(from, to, group);
   var index = {};
@@ -1650,57 +1753,67 @@ function renderStatistics() {
     index[b.key] = b;
   });
   list.forEach(function (t) {
-    var kind = String(t.type).toLowerCase();
-    if (kind !== "income" && kind !== "expense") return;
+    var field = FIELD[String(t.type).toLowerCase()];
+    if (!field) return;
     var b = index[bucketKeyFor(new Date(t.date), group)];
     if (!b) return;
-    if (kind === "income") b.income += t.amount || 0;
-    else b.expenses += t.amount || 0;
+    b[field] += t.amount || 0;
   });
-  drawFlow(buckets, group, from.getFullYear() !== to.getFullYear());
+  drawFlow(buckets, group, from.getFullYear() !== to.getFullYear(), series);
 
-  var totals = catTotals(list);
-  var prevTotals = null;
-  if (stat.preset !== "all") {
-    var prevFrom = addDays(startOfDay(from), -days);
-    var prevTo = endOfDay(addDays(startOfDay(from), -1));
-    prevTotals = catTotals(filterTx(all, { from: prevFrom, to: prevTo, type: filters.type, account: filters.account, category: filters.category }));
-  }
-  $("statCatsNote").textContent = prevTotals ? "Change compared with the previous " + days + " days." : "";
+  var showBreakdown = type !== "income";
+  $("catCard").classList.toggle("hidden", !showBreakdown);
+  if (showBreakdown) {
+    $("catTitle").textContent = meta.catTitle;
+    $("pieSvg").setAttribute("aria-label", meta.catTitle + " chart");
 
-  var cats = Object.keys(totals).map(function (name) {
-    return { name: name, amount: totals[name] };
-  }).sort(function (a, b) {
-    return b.amount - a.amount;
-  });
-
-  $("statCats").innerHTML = cats.map(function (c, i) {
-    var pct = expenses > 0 ? (c.amount / expenses) * 100 : 0;
-    var color = colorFor(i, cats.length);
-    var delta = "";
-    if (prevTotals) {
-      var prev = prevTotals[c.name] || 0;
-      if (prev > 0) {
-        var change = ((c.amount - prev) / prev) * 100;
-        delta = '<span class="delta ' + (change > 0 ? "neg" : "pos") + '">' + (change > 0 ? "+" : "") + change.toFixed(0) + "%</span>";
-      } else {
-        delta = '<span class="delta muted">new</span>';
-      }
+    var totals = breakdownTotals(list, type);
+    var prevTotals = null;
+    if (stat.preset !== "all") {
+      var prevFrom = addDays(startOfDay(from), -days);
+      var prevTo = endOfDay(addDays(startOfDay(from), -1));
+      prevTotals = breakdownTotals(filterTx(all, { from: prevFrom, to: prevTo, type: filters.type, account: filters.account, category: filters.category }), type);
     }
-    return '<div class="cat"><div class="meta"><span><i class="dot" style="background:' + color + '"></i>' + esc(c.name) + "</span><span>" + money(c.amount) + '</span></div><div class="bar"><div style="width:' + pct.toFixed(1) + "%;background:" + color + '"></div></div><div class="small muted" style="display:flex;justify-content:space-between"><span>' + pct.toFixed(0) + "% of expenses</span>" + delta + "</div></div>";
-  }).join("") || '<p class="muted">No expenses in this range.</p>';
+    $("statCatsNote").textContent = prevTotals ? "Change compared with the previous " + days + " days." : "";
 
-  drawPie(buildSlices(cats), expenses);
+    var cats = Object.keys(totals).map(function (name) {
+      return { name: name, amount: totals[name] };
+    }).sort(function (a, b) {
+      return b.amount - a.amount;
+    });
+    var breakTotal = cats.reduce(function (sum, c) {
+      return sum + c.amount;
+    }, 0);
 
+    $("statCats").innerHTML = cats.map(function (c, i) {
+      var pct = breakTotal > 0 ? (c.amount / breakTotal) * 100 : 0;
+      var color = colorFor(i, cats.length);
+      var delta = "";
+      if (prevTotals) {
+        var prev = prevTotals[c.name] || 0;
+        if (prev > 0) {
+          var change = ((c.amount - prev) / prev) * 100;
+          delta = '<span class="delta ' + (change > 0 ? "neg" : "pos") + '">' + (change > 0 ? "+" : "") + change.toFixed(0) + "%</span>";
+        } else {
+          delta = '<span class="delta muted">new</span>';
+        }
+      }
+      return '<div class="cat"><div class="meta"><span><i class="dot" style="background:' + color + '"></i>' + esc(c.name) + "</span><span>" + money(c.amount) + '</span></div><div class="bar"><div style="width:' + pct.toFixed(1) + "%;background:" + color + '"></div></div><div class="small muted" style="display:flex;justify-content:space-between"><span>' + pct.toFixed(0) + "% " + esc(meta.of) + "</span>" + delta + "</div></div>";
+    }).join("") || '<p class="muted">Nothing to show in this range.</p>';
+
+    drawPie(buildSlices(cats), breakTotal, meta.pieLabel);
+  }
+
+  $("topTitle").textContent = meta.topTitle;
   var top = list.filter(function (t) {
-    return String(t.type).toLowerCase() === "expense";
+    return String(t.type).toLowerCase() === meta.topKind;
   }).sort(function (a, b) {
     return (b.amount || 0) - (a.amount || 0);
   }).slice(0, 5);
 
   $("statTop").innerHTML = top.map(function (t) {
     return txRowHtml(t, shortDate(t.date));
-  }).join("") || '<p class="muted">No expenses in this range.</p>';
+  }).join("") || '<p class="muted">Nothing to show in this range.</p>';
 }
 
 function renderBudget() {
