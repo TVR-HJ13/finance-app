@@ -20,9 +20,9 @@ try {
 } catch (e) {}
 </script>
 <style>
-:root{color-scheme:light;--bg:#f3f5fa;--card:#ffffff;--text:#0f1b33;--muted:#5d6a80;--line:#e1e6ef;--accent:#2a5bd7;--good:#0f8a5f;--bad:#d1362b;--shadow:0 1px 2px rgba(15,27,51,.05),0 10px 24px -14px rgba(15,27,51,.16)}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#0b1120;--card:#131c31;--text:#e6eaf3;--muted:#8d99b0;--line:#22304a;--accent:#6b97ff;--good:#34d399;--bad:#f87171;--shadow:none}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0b1120;--card:#131c31;--text:#e6eaf3;--muted:#8d99b0;--line:#22304a;--accent:#6b97ff;--good:#34d399;--bad:#f87171;--shadow:none}}
+:root{color-scheme:light;--fab-bg:#2a5bd7;--fab-fg:#ffffff;--bg:#f3f5fa;--card:#ffffff;--text:#0f1b33;--muted:#5d6a80;--line:#e1e6ef;--accent:#2a5bd7;--good:#0f8a5f;--bad:#d1362b;--shadow:0 1px 2px rgba(15,27,51,.05),0 10px 24px -14px rgba(15,27,51,.16)}
+:root[data-theme="dark"]{color-scheme:dark;--fab-bg:#ffffff;--fab-fg:#2a5bd7;--bg:#0b1120;--card:#131c31;--text:#e6eaf3;--muted:#8d99b0;--line:#22304a;--accent:#6b97ff;--good:#34d399;--bad:#f87171;--shadow:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--fab-bg:#ffffff;--fab-fg:#2a5bd7;--bg:#0b1120;--card:#131c31;--text:#e6eaf3;--muted:#8d99b0;--line:#22304a;--accent:#6b97ff;--good:#34d399;--bad:#f87171;--shadow:none}}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
 body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;transition:background-color .25s,color .25s}
@@ -176,7 +176,7 @@ button:active:not(:disabled){transform:scale(.97)}
 .st-accent-b{stop-color:var(--accent);stop-opacity:0}
 .zone{fill:transparent;cursor:crosshair}
 .tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
-.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:var(--muted);font-size:11px;font-weight:600;padding:6px 0;cursor:pointer}
+.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:var(--muted);font-size:10px;font-weight:600;padding:6px 0;cursor:pointer;white-space:nowrap}
 .tabbar .ico{width:22px;height:22px;transition:transform .25s cubic-bezier(.2,.7,.2,1)}
 .tabbar button.active{color:var(--accent)}
 .tabbar button.active .ico{transform:translateY(-2px) scale(1.1)}
@@ -218,6 +218,20 @@ main>section.entering{animation:viewIn .3s ease both}
 .seg button:not(.active):hover{color:var(--accent)}
 .card:hover{border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
 }
+.tab-grp{flex:1;display:flex;min-width:0}
+.fab{display:none;position:fixed;right:28px;bottom:28px;width:58px;height:58px;z-index:30;align-items:center;justify-content:center;border:0;border-radius:50%;padding:0;background:var(--fab-bg);color:var(--fab-fg);cursor:pointer;box-shadow:0 10px 24px -8px rgba(15,27,51,.5)}
+.fab .ico{width:28px;height:28px}
+.tabbar .tab-add{flex:0 0 54px;width:54px;height:54px;padding:0;margin:-24px 6px 0;align-self:flex-start;justify-content:center;gap:0;border:4px solid var(--card);border-radius:50%;background:var(--fab-bg);color:var(--fab-fg);box-shadow:0 8px 18px -6px rgba(15,27,51,.5)}
+.tabbar .tab-add .ico{width:26px;height:26px;transform:none}
+.sheet-back{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,14,28,.55);animation:fadeIn .2s ease both}
+.sheet{width:100%;max-width:460px;max-height:92vh;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));animation:sheetUp .3s cubic-bezier(.2,.7,.2,1) both}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.sheet-head h2{margin:0;font-size:18px}
+.sheet .filter-grid{grid-template-columns:minmax(0,1fr);margin-top:14px}
+.sheet-seg button{font-size:14px;padding:10px 4px}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;padding:10px 18px;border-radius:99px;background:var(--text);color:var(--bg);font-weight:600;font-size:14px;box-shadow:0 12px 30px -12px rgba(0,0,0,.5);animation:toastIn .3s ease both;white-space:nowrap}
+@keyframes sheetUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
 @media (max-width:699px){
 .top h1{font-size:23px}
@@ -226,6 +240,8 @@ main>section.entering{animation:viewIn .3s ease both}
 .top-actions .ghost{padding:8px 10px}
 }
 @media (min-width:700px){
+.sheet-back{align-items:center}
+.sheet{border-bottom:1px solid var(--line);border-radius:20px;padding-bottom:18px;animation-name:cardIn}
 .filter-grid{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
 .filter-grid .span2{grid-column:auto}
 .date-row{max-width:440px}
@@ -235,7 +251,7 @@ main>section.entering{animation:viewIn .3s ease both}
 .break-row.two .cat-layout{flex-direction:column;align-items:stretch;gap:18px}
 .break-row.two .pie-wrap{order:-1;margin:0 auto}
 }
-@media (min-width:900px){.sidebar{display:block}.tabbar{display:none}.main{padding:32px 40px 48px}}
+@media (min-width:900px){.sidebar{display:block}.tabbar{display:none}.fab{display:flex}.toast{bottom:104px}.main{padding:32px 40px 96px}}
 </style>
 </head>
 <body>
@@ -494,12 +510,46 @@ main>section.entering{animation:viewIn .3s ease both}
   </main>
 
   <nav class="tabbar">
+    <div class="tab-grp">
     <button data-view="home" class="active"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Home</button>
     <button data-view="transactions"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>Transactions</button>
+    </div>
+    <button id="addTab" class="tab-add" type="button" aria-label="Add transaction" title="Add transaction"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <div class="tab-grp">
     <button data-view="statistics"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 20V11M12 20V4M18 20v-6"/><path d="M3 20h18"/></svg>Statistics</button>
     <button data-view="budget"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Budget</button>
     <button data-view="settings"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3"/><circle cx="15" cy="6" r="2"/><path d="M4 12h3M11 12h9"/><circle cx="9" cy="12" r="2"/><path d="M4 18h11M19 18h1"/><circle cx="17" cy="18" r="2"/></svg>Settings</button>
+    </div>
   </nav>
+
+  <button id="addFab" class="fab" type="button" aria-label="Add transaction" title="Add transaction"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+
+  <div id="addBack" class="sheet-back hidden">
+    <form id="addForm" class="sheet" role="dialog" aria-modal="true" aria-labelledby="addTitle" novalidate>
+      <div class="sheet-head">
+        <h2 id="addTitle">New transaction</h2>
+        <button id="addClose" class="icon-btn sm" type="button" aria-label="Close"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div id="addType" class="seg full sheet-seg">
+        <button type="button" data-addtype="Expense" class="active">Expense</button>
+        <button type="button" data-addtype="Income">Income</button>
+        <button type="button" data-addtype="Transfer">Transfer</button>
+        <button type="button" data-addtype="Debt Payment">Debt payment</button>
+      </div>
+      <div class="filter-grid">
+        <label>Amount<input id="addAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
+        <label id="addFromL"><span id="addFromT">From account</span><select id="addFrom"></select></label>
+        <label id="addToL" class="hidden"><span id="addToT">To account</span><select id="addTo"></select></label>
+        <label id="addCatL"><span>Category</span><select id="addCat"></select></label>
+        <p id="addCatNote" class="muted small hidden" style="margin:0">Category: Public Transport</p>
+      </div>
+      <p id="addSummary" class="muted small" style="margin:14px 0 0;min-height:18px"></p>
+      <p id="addError" class="error"></p>
+      <button id="addSubmit" class="primary" type="submit" disabled>Log transaction</button>
+    </form>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
 </div>
 
 <script>
@@ -891,6 +941,7 @@ function renderSecurity() {
 
 function lockNow() {
   if (!lockEnabled()) return;
+  closeAdd();
   locked = true;
   state = null;
   clearInterval(pairTimer);
@@ -952,6 +1003,7 @@ function showApp() {
 }
 
 function forgetDevice(message) {
+  closeAdd();
   setSetting(KEY_TOKEN, "");
   setSetting(KEY_DEVICE, "");
   setSetting(KEY_KEY, "");
@@ -2087,6 +2139,243 @@ async function disconnectDevice() {
   forgetDevice("");
 }
 
+var INCOME_TO = ["Banamex", "Cash", "Mercado Pago"];
+var EXPENSE_FROM = ["Banamex", "Cash", "DiDi Credit Card", "Mercado Pago", "Mi Movilidad"];
+var TRANSFER_FROM = ["Banamex", "Cash", "Mercado Pago"];
+var DEBT_FROM = ["Banamex", "Cash", "Mercado Pago"];
+var DEBT_LIST = ["Coppel", "Dad Credit Card", "DiDi Credit Card", "DiDi Loans", "NU Bank"];
+var CARD_ACCOUNT = "DiDi Credit Card";
+var CARD_BLOCKED = ["Rent", "Sister Support"];
+var TRANSIT_ACCOUNT = "Mi Movilidad";
+var TRANSIT_CATEGORY = "Public Transport";
+var addType = "Expense";
+var addBusy = false;
+var toastTimer = null;
+
+function sameName(a, b) {
+  return String(a).toLowerCase() === String(b).toLowerCase();
+}
+
+function byName(a, b) {
+  return a.localeCompare(b);
+}
+
+function accountNames(list) {
+  var have = {};
+  ((state && state.accounts) || []).forEach(function (a) {
+    have[String(a.name).toLowerCase()] = a.name;
+  });
+  return list.map(function (n) {
+    return have[n.toLowerCase()] || n;
+  }).sort(byName);
+}
+
+function allAccountNames() {
+  return ((state && state.accounts) || []).map(function (a) {
+    return a.name;
+  }).filter(function (n) {
+    return n;
+  }).sort(byName);
+}
+
+function expenseCategoryNames() {
+  var seen = {};
+  ((state && state.categories) || []).forEach(function (c) {
+    if (String(c.type).toLowerCase() === "expense" && c.name) seen[c.name] = true;
+  });
+  return Object.keys(seen).sort(byName);
+}
+
+function balanceOf(name) {
+  var list = (state && state.accounts) || [];
+  for (var i = 0; i < list.length; i++) {
+    if (sameName(list[i].name, name)) return list[i].balance;
+  }
+  return null;
+}
+
+function fillAdd(id, list) {
+  var el = $(id);
+  var current = el.value;
+  el.innerHTML = '<option value="">Choose...</option>' + list.map(function (o) {
+    return '<option value="' + esc(o) + '">' + esc(o) + "</option>";
+  }).join("");
+  el.value = list.indexOf(current) !== -1 ? current : "";
+}
+
+function paintAdd() {
+  var isExp = addType === "Expense";
+  var isInc = addType === "Income";
+  var isTr = addType === "Transfer";
+  var isDebt = addType === "Debt Payment";
+
+  document.querySelectorAll("#addType button").forEach(function (b) {
+    b.classList.toggle("active", b.dataset.addtype === addType);
+  });
+
+  $("addFromL").classList.toggle("hidden", isInc);
+  $("addToL").classList.toggle("hidden", isExp);
+
+  if (isExp) fillAdd("addFrom", accountNames(EXPENSE_FROM));
+  if (isTr) fillAdd("addFrom", accountNames(TRANSFER_FROM));
+  if (isDebt) fillAdd("addFrom", accountNames(DEBT_FROM));
+  var from = $("addFrom").value;
+
+  if (isInc) {
+    $("addToT").textContent = "To account";
+    fillAdd("addTo", accountNames(INCOME_TO));
+  }
+  if (isTr) {
+    $("addToT").textContent = "To account";
+    fillAdd("addTo", allAccountNames().filter(function (n) {
+      return !from || !sameName(n, from);
+    }));
+  }
+  if (isDebt) {
+    $("addToT").textContent = "Debt";
+    fillAdd("addTo", DEBT_LIST.slice().sort(byName));
+  }
+
+  var transit = isExp && from && sameName(from, TRANSIT_ACCOUNT);
+  $("addCatL").classList.toggle("hidden", !isExp || !!transit);
+  $("addCatNote").classList.toggle("hidden", !transit);
+  if (isExp && !transit) {
+    var cats = expenseCategoryNames();
+    if (from && sameName(from, CARD_ACCOUNT)) {
+      cats = cats.filter(function (c) {
+        return CARD_BLOCKED.indexOf(c) === -1;
+      });
+    }
+    fillAdd("addCat", cats);
+  }
+
+  updateAdd();
+}
+
+function readAdd() {
+  var out = { ok: false, msg: "", summary: "", payload: null };
+  var raw = $("addAmount").value.replace(/[$,\s]/g, "");
+  if (raw && !/^\d+(\.\d{1,2})?$/.test(raw)) {
+    out.msg = "Enter a valid amount, like 120 or 120.50.";
+    return out;
+  }
+  var amount = raw ? parseFloat(raw) : NaN;
+  if (!(amount > 0)) return out;
+
+  var isExp = addType === "Expense";
+  var isInc = addType === "Income";
+  var isTr = addType === "Transfer";
+  var isDebt = addType === "Debt Payment";
+  var from = isInc ? "" : $("addFrom").value;
+  var to = isExp ? "" : $("addTo").value;
+  var cat = "";
+
+  if (isExp) {
+    if (!from) return out;
+    if (sameName(from, TRANSIT_ACCOUNT)) {
+      cat = TRANSIT_CATEGORY;
+    } else {
+      cat = $("addCat").value;
+      if (!cat) return out;
+    }
+  }
+  if (isInc && !to) return out;
+  if (isTr && (!from || !to)) return out;
+  if (isDebt && (!from || !to)) return out;
+
+  if (!isInc) {
+    var bal = balanceOf(from);
+    if (bal !== null && bal !== undefined && Math.round(amount * 100) > Math.round(bal * 100)) {
+      out.msg = "Insufficient funds in " + from + ". Available: " + money(bal) + ".";
+      return out;
+    }
+  }
+
+  if (isExp) out.summary = "Expense of " + money(amount) + " from " + from + " · " + cat;
+  if (isInc) out.summary = "Income of " + money(amount) + " into " + to;
+  if (isTr) out.summary = "Transfer of " + money(amount) + " from " + from + " to " + to;
+  if (isDebt) out.summary = "Debt payment of " + money(amount) + " from " + from + " to " + to;
+
+  out.ok = true;
+  out.payload = { type: addType, amount: amount, from_account: from, to_account: to, category: cat };
+  return out;
+}
+
+function updateAdd() {
+  var r = readAdd();
+  $("addSubmit").disabled = !r.ok || addBusy;
+  $("addSummary").textContent = r.summary;
+  $("addError").textContent = r.msg;
+}
+
+function openAdd() {
+  if (!state || locked) return;
+  addType = "Expense";
+  $("addAmount").value = "";
+  ["addFrom", "addTo", "addCat"].forEach(function (id) {
+    $(id).value = "";
+  });
+  paintAdd();
+  $("addBack").classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+  $("addAmount").focus();
+}
+
+function closeAdd() {
+  $("addBack").classList.add("hidden");
+  document.body.style.overflow = "";
+  addBusy = false;
+  $("addSubmit").textContent = "Log transaction";
+}
+
+function showToast(text) {
+  var t = $("toast");
+  t.textContent = text;
+  t.classList.remove("hidden");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () {
+    t.classList.add("hidden");
+  }, 2600);
+}
+
+async function submitAdd() {
+  if (addBusy) return;
+  var r = readAdd();
+  if (!r.ok) return;
+  addBusy = true;
+  $("addSubmit").disabled = true;
+  $("addSubmit").textContent = "Logging...";
+  $("addError").textContent = "";
+  var failMsg = "";
+  try {
+    var body = Object.assign({ token: getSetting(KEY_TOKEN) }, r.payload);
+    var res = await fetch(getSetting(KEY_URL), {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(body)
+    });
+    var json = await res.json();
+    if (json.status === "success") {
+      closeAdd();
+      showToast("Transaction logged");
+      loadData();
+      return;
+    }
+    if (json.message === "Unauthorized") {
+      forgetDevice("This device is no longer authorized. Link it again to continue.");
+      return;
+    }
+    failMsg = json.message || "Could not log the transaction.";
+  } catch (err) {
+    failMsg = "Could not confirm the transaction. Check Transactions before trying again.";
+    loadData();
+  }
+  addBusy = false;
+  $("addSubmit").textContent = "Log transaction";
+  updateAdd();
+  $("addError").textContent = failMsg;
+}
+
 function onTxFilter() {
   txPage = 0;
   renderTransactions();
@@ -2346,6 +2635,37 @@ setInterval(function () {
     api("ping").catch(function () {});
   }
 }, 60000);
+
+document.querySelectorAll("#addType button").forEach(function (b) {
+  b.addEventListener("click", function () {
+    addType = b.dataset.addtype;
+    paintAdd();
+  });
+});
+
+["addTab", "addFab"].forEach(function (id) {
+  $(id).addEventListener("click", openAdd);
+});
+
+$("addClose").addEventListener("click", closeAdd);
+
+$("addBack").addEventListener("click", function (e) {
+  if (e.target === $("addBack")) closeAdd();
+});
+
+$("addFrom").addEventListener("change", paintAdd);
+$("addTo").addEventListener("change", updateAdd);
+$("addCat").addEventListener("change", updateAdd);
+$("addAmount").addEventListener("input", updateAdd);
+
+$("addForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  submitAdd();
+});
+
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape" && !$("addBack").classList.contains("hidden")) closeAdd();
+});
 
 paintSidebar();
 paintFlowToggle();
