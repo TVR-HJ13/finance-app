@@ -373,7 +373,7 @@ main>section.entering{animation:viewIn .3s ease both}
         <div id="bxAvg" class="stat"><div class="k">Avg spent per day</div><div id="stAvg" class="v">–</div></div>
       </div>
 
-      <div class="grid">
+      <div id="statResults" class="grid">
         <div class="card wide">
           <div class="card-head">
             <h2 id="flowTitle">Income vs expenses</h2>
@@ -539,6 +539,7 @@ var resizeTimer = null;
 var pairTimer = null;
 var pollTimer = null;
 var enterTimer = null;
+var statEnterTimer = null;
 var myRole = "Member";
 var locked = false;
 var lastActivity = Date.now();
@@ -763,6 +764,40 @@ function playEnter(name) {
   section.classList.add("entering");
   enterTimer = setTimeout(function () {
     section.classList.remove("entering");
+  }, 1800);
+}
+
+function playStats() {
+  if (reduceMotion || !state) return;
+  var targets = [$("statSummary"), $("statResults")];
+  clearTimeout(statEnterTimer);
+  var i = 0;
+  targets.forEach(function (t) {
+    t.classList.remove("entering");
+    t.querySelectorAll(".card, .stat").forEach(function (el) {
+      if (el.offsetParent === null) return;
+      el.style.setProperty("--i", i);
+      i++;
+    });
+    var parents = [];
+    t.querySelectorAll(".row").forEach(function (row) {
+      var p = row.parentElement;
+      if (parents.indexOf(p) === -1) {
+        parents.push(p);
+        p._n = 0;
+      }
+      row.style.setProperty("--r", Math.min(p._n, 12));
+      p._n++;
+    });
+  });
+  void $("statSummary").offsetWidth;
+  targets.forEach(function (t) {
+    t.classList.add("entering");
+  });
+  statEnterTimer = setTimeout(function () {
+    targets.forEach(function (t) {
+      t.classList.remove("entering");
+    });
   }, 1800);
 }
 
@@ -1854,6 +1889,11 @@ function renderStatistics() {
   }).join("") || '<p class="muted">Nothing to show in this range.</p>';
 }
 
+function onStatChange() {
+  renderStatistics();
+  playStats();
+}
+
 function renderBudget() {
   if (!state) return;
 
@@ -2065,13 +2105,14 @@ document.querySelectorAll("#presetChips .chip").forEach(function (c) {
 document.querySelectorAll("#statPresets .chip").forEach(function (c) {
   c.addEventListener("click", function () {
     applyStatPreset(c.dataset.preset);
+    playStats();
   });
 });
 
 document.querySelectorAll("#groupSeg button").forEach(function (b) {
   b.addEventListener("click", function () {
     stat.group = b.dataset.group;
-    renderStatistics();
+    onStatChange();
   });
 });
 
@@ -2096,7 +2137,7 @@ document.querySelectorAll("#themeSeg button").forEach(function (b) {
 });
 
 ["sFrom", "sTo", "sType", "sAccount", "sCategory"].forEach(function (id) {
-  $(id).addEventListener("change", renderStatistics);
+  $(id).addEventListener("change", onStatChange);
 });
 
 $("txPrev").addEventListener("click", function () {
