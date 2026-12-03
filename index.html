@@ -223,6 +223,10 @@ main>section.entering{animation:viewIn .3s ease both}
 .fab .ico{width:28px;height:28px}
 .tabbar .tab-add{flex:0 0 54px;width:54px;height:54px;padding:0;margin:-24px 6px 0;align-self:flex-start;justify-content:center;gap:0;border:4px solid var(--card);border-radius:50%;background:var(--fab-bg);color:var(--fab-fg);box-shadow:0 8px 18px -6px rgba(15,27,51,.5)}
 .tabbar .tab-add .ico{width:26px;height:26px;transform:none}
+.reset-row{display:flex;justify-content:flex-end;margin-top:14px}
+.reset-row .ghost{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;font-size:14px}
+.reset-row .ico{width:16px;height:16px}
+.tip-sub{padding-left:18px;font-size:12px}
 .sheet-back{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,14,28,.55);animation:fadeIn .2s ease both}
 .sheet{width:100%;max-width:460px;max-height:92vh;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));animation:sheetUp .3s cubic-bezier(.2,.7,.2,1) both}
 .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
@@ -314,7 +318,7 @@ main>section.entering{animation:viewIn .3s ease both}
       <div class="grid">
         <div class="card"><h2>Accounts</h2><div id="accounts"></div></div>
         <div class="card"><h2>Credit card</h2><div id="card"></div></div>
-        <div class="card"><h2>Upcoming charges</h2><div id="upcoming"></div></div>
+        <div class="card"><div class="card-head"><h2>Upcoming charges</h2><button id="upViewAll" class="link small" type="button">View all</button></div><div id="upcoming"></div></div>
         <div class="card wide"><h2>Recent transactions</h2><div id="recent"></div></div>
       </div>
     </section>
@@ -338,6 +342,7 @@ main>section.entering{animation:viewIn .3s ease both}
           <label>Account<select id="fAccount"></select></label>
           <label class="span2">Category<select id="fCategory"></select></label>
         </div>
+        <div id="fResetRow" class="reset-row hidden"><button id="fReset" class="ghost" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Reset filters</button></div>
       </div>
 
       <div class="grid" style="margin-top:16px">
@@ -380,12 +385,14 @@ main>section.entering{animation:viewIn .3s ease both}
             <button data-group="month">Month</button>
           </div>
         </div>
+        <div id="sResetRow" class="reset-row hidden"><button id="sReset" class="ghost" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Reset filters</button></div>
       </div>
 
       <div id="statSummary" class="summary">
         <div id="bxIncome" class="stat"><div class="k">Income</div><div id="stIncome" class="v pos">–</div></div>
         <div id="bxExpenses" class="stat"><div class="k">Expenses</div><div id="stExpenses" class="v neg">–</div></div>
         <div id="bxDebt" class="stat"><div class="k">Debt payments</div><div id="stDebt" class="v">–</div></div>
+        <div id="bxOut" class="stat"><div class="k">Money out</div><div id="stOut" class="v neg">–</div></div>
         <div id="bxTransfer" class="stat hidden"><div class="k">Transfers</div><div id="stTransfer" class="v">–</div></div>
         <div id="bxNet" class="stat"><div class="k">Net</div><div id="stNet" class="v">–</div></div>
         <div id="bxAvg" class="stat"><div class="k">Avg spent per day</div><div id="stAvg" class="v">–</div></div>
@@ -436,6 +443,14 @@ main>section.entering{animation:viewIn .3s ease both}
     </section>
 
     <section id="view-budget" class="hidden">
+      <div class="settings-head">
+        <div id="budSeg" class="seg full">
+          <button data-bud="budget" class="active">Budgets</button>
+          <button data-bud="subs">Subscriptions</button>
+        </div>
+      </div>
+
+      <div id="bud-budget">
       <div class="card hero">
         <div id="budMonth" class="label">–</div>
         <div id="budToday" class="big">–</div>
@@ -452,6 +467,21 @@ main>section.entering{animation:viewIn .3s ease both}
 
       <div id="budCards" class="grid"></div>
       <p id="budNote" class="muted small"></p>
+      </div>
+
+      <div id="bud-subs" class="hidden">
+        <div class="summary">
+          <div class="stat"><div class="k">Monthly total</div><div id="subMonthly" class="v">–</div></div>
+          <div class="stat"><div class="k">Yearly estimate</div><div id="subYearly" class="v">–</div></div>
+          <div class="stat"><div class="k">Active</div><div id="subCount" class="v">–</div></div>
+          <div class="stat"><div class="k">Next charge</div><div id="subNext" class="v">–</div><div id="subNextName" class="muted small"></div></div>
+        </div>
+        <div class="grid">
+          <div class="card wide"><h2>Active subscriptions</h2><div id="subList"></div></div>
+          <div id="subPausedCard" class="card wide hidden"><h2>Paused</h2><div id="subPaused"></div></div>
+        </div>
+        <p class="muted small" style="margin-top:14px">Subscriptions are charged automatically every day at 1 AM on their due day. To add or change one, use the Recurring tab of your Google Sheet.</p>
+      </div>
     </section>
 
     <section id="view-settings" class="hidden">
@@ -578,7 +608,7 @@ var FIELD = { "income": "income", "expense": "expense", "debt payment": "debt", 
 var DEBT_OF = "of payments";
 var DEBT_PIE = "Total paid";
 var TYPE_META = {
-  "all": { chartTitle: "Income vs expenses", mainTitle: "Expenses breakdown", mainKind: "expense", mainOf: "of expenses", mainPie: "Total expenses", debtCard: true, topTitle: "Largest expenses", topKind: "expense" },
+  "all": { chartTitle: "Income vs money out", mainTitle: "Expenses breakdown", mainKind: "expense", mainOf: "of expenses", mainPie: "Total expenses", debtCard: true, topTitle: "Largest expenses", topKind: "expense" },
   "income": { chartTitle: "Income over time", mainKind: "", debtCard: false, topTitle: "Largest income", topKind: "income", tone: "good", label: "Income", field: "income" },
   "expense": { chartTitle: "Expenses over time", mainTitle: "Expenses breakdown", mainKind: "expense", mainOf: "of expenses", mainPie: "Total expenses", debtCard: false, topTitle: "Largest expenses", topKind: "expense", tone: "bad", label: "Expenses", field: "expense" },
   "debt payment": { chartTitle: "Debt payments over time", mainKind: "", debtCard: true, topTitle: "Largest payments", topKind: "debt payment", tone: "accent", label: "Debt payments", field: "debt" },
@@ -587,6 +617,8 @@ var TYPE_META = {
 var state = null;
 var filtersReady = false;
 var stat = { preset: "month", group: "day" };
+var txPreset = "month";
+var budTab = "budget";
 var resizeTimer = null;
 var pairTimer = null;
 var pollTimer = null;
@@ -673,6 +705,13 @@ function timeAgo(iso) {
   if (d === 1) return "yesterday";
   if (d < 30) return d + " days ago";
   return new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+}
+
+function txDate(value) {
+  var text = String(value === null || value === undefined ? "" : value);
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+  if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return new Date(text);
 }
 
 function pad(n) {
@@ -1135,8 +1174,24 @@ async function start() {
   loadData();
 }
 
+function refreshRanges() {
+  var r;
+  if (txPreset !== "custom") {
+    r = presetRange(txPreset);
+    $("fFrom").value = ymd(r.from);
+    $("fTo").value = ymd(r.to);
+  }
+  if (stat.preset !== "custom") {
+    r = presetRange(stat.preset);
+    $("sFrom").value = ymd(r.from);
+    $("sTo").value = ymd(r.to);
+  }
+}
+
 function render() {
   populateFilters();
+  refreshRanges();
+  renderSubs();
   renderHome();
   renderTransactions();
   renderStatistics();
@@ -1247,7 +1302,7 @@ function renderUpcoming() {
 
 function renderRecent() {
   var list = (state.transactions || []).slice().sort(function (a, b) {
-    return new Date(b.date) - new Date(a.date);
+    return txDate(b.date) - txDate(a.date);
   }).slice(0, 8);
 
   $("recent").innerHTML = list.map(function (t) {
@@ -1275,7 +1330,7 @@ function presetRange(name) {
   if (name === "all") {
     var first = today;
     ((state && state.transactions) || []).forEach(function (t) {
-      var d = new Date(t.date);
+      var d = txDate(t.date);
       if (!isNaN(d.getTime()) && d < first) first = startOfDay(d);
     });
     return { from: first, to: endOfDay(today) };
@@ -1285,7 +1340,7 @@ function presetRange(name) {
 
 function filterTx(list, f) {
   return list.filter(function (t) {
-    var d = new Date(t.date);
+    var d = txDate(t.date);
     if (isNaN(d.getTime())) return false;
     if (f.from && d < f.from) return false;
     if (f.to && d > f.to) return false;
@@ -1333,6 +1388,7 @@ function populateFilters() {
 
 function applyPreset(name) {
   txPage = 0;
+  txPreset = name;
   if (name !== "custom") {
     var r = presetRange(name);
     $("fFrom").value = ymd(r.from);
@@ -1412,7 +1468,7 @@ function renderTransactions() {
     account: $("fAccount").value || "all",
     category: $("fCategory").value || "all"
   }).sort(function (a, b) {
-    return new Date(b.date) - new Date(a.date);
+    return txDate(b.date) - txDate(a.date);
   });
 
   var total = list.length;
@@ -1421,12 +1477,13 @@ function renderTransactions() {
   var pageList = list.slice(txPage * TX_PAGE_SIZE, txPage * TX_PAGE_SIZE + TX_PAGE_SIZE);
 
   $("listTitle").textContent = "Transactions (" + total + ")";
+  paintResets();
 
   var currentYear = new Date().getFullYear();
   var html = "";
   var lastKey = "";
   pageList.forEach(function (t) {
-    var d = new Date(t.date);
+    var d = txDate(t.date);
     var key = d.toDateString();
     if (key !== lastKey) {
       var opts = { weekday: "short", month: "short", day: "numeric" };
@@ -1482,7 +1539,7 @@ function effectiveGroup(days) {
 }
 
 function newBucket(date, key) {
-  return { key: key, date: date, income: 0, expense: 0, debt: 0, transfer: 0 };
+  return { key: key, date: date, income: 0, expense: 0, debt: 0, transfer: 0, out: 0 };
 }
 
 function bucketKeyFor(d, group) {
@@ -1572,7 +1629,7 @@ function seriesFor(type) {
   if (type === "all") {
     return [
       { field: "income", label: "Income", tone: "good" },
-      { field: "expense", label: "Expenses", tone: "bad" }
+      { field: "out", label: "Money out", tone: "bad", parts: [{ label: "Expenses", field: "expense" }, { label: "Debt payments", field: "debt" }] }
     ];
   }
   var meta = TYPE_META[type];
@@ -1614,9 +1671,21 @@ function showFlowTip(i) {
 
   var tip = $("flowTip");
   var rows = flow.series.map(function (s) {
-    return '<div class="tip-r"><span><i class="dot" style="background:var(--' + s.tone + ')"></i>' + esc(s.label) + "</span><b>" + money(b[s.field]) + "</b></div>";
+    var line = '<div class="tip-r"><span><i class="dot" style="background:var(--' + s.tone + ')"></i>' + esc(s.label) + "</span><b>" + money(b[s.field]) + "</b></div>";
+    (s.parts || []).forEach(function (p) {
+      line += '<div class="tip-r tip-sub"><span>' + esc(p.label) + "</span><span>" + money(b[p.field]) + "</span></div>";
+    });
+    return line;
   }).join("");
-  tip.innerHTML = '<div class="tip-t">' + esc(bucketTitle(b, flow.group)) + "</div>" + rows;
+  var net = "";
+  var hasOut = flow.series.some(function (s) {
+    return s.field === "out";
+  });
+  if (hasOut) {
+    var diff = b.income - b.out;
+    net = '<div class="tip-r"><span>Net</span><b style="color:var(--' + (diff < 0 ? "bad" : "good") + ')">' + money(diff) + "</b></div>";
+  }
+  tip.innerHTML = '<div class="tip-t">' + esc(bucketTitle(b, flow.group)) + "</div>" + rows + net;
   tip.classList.remove("hidden");
 
   var px = AXIS_W + vx;
@@ -1811,11 +1880,12 @@ function fillBreakdown(o) {
 }
 
 function setBoxes(type) {
-  var show = { bxIncome: false, bxExpenses: false, bxDebt: false, bxTransfer: false, bxNet: false, bxAvg: false };
+  var show = { bxIncome: false, bxExpenses: false, bxDebt: false, bxOut: false, bxTransfer: false, bxNet: false, bxAvg: false };
   if (type === "all") {
     show.bxIncome = true;
     show.bxExpenses = true;
     show.bxDebt = true;
+    show.bxOut = true;
     show.bxNet = true;
     show.bxAvg = true;
   } else if (type === "income") {
@@ -1883,11 +1953,13 @@ function renderStatistics() {
   setMoney("stIncome", income);
   setMoney("stExpenses", expenses);
   setMoney("stDebt", debt);
+  setMoney("stOut", expenses + debt);
   setMoney("stTransfer", transfers);
   setMoney("stNet", net);
   $("stNet").className = "v" + (net < 0 ? " neg" : net > 0 ? " pos" : "");
-  setMoney("stAvg", expenses / days);
+  setMoney("stAvg", (type === "all" ? expenses + debt : expenses) / days);
 
+  paintResets();
   var series = seriesFor(type);
   $("flowTitle").textContent = meta.chartTitle;
   $("flowLegend").innerHTML = series.map(function (s) {
@@ -1902,9 +1974,12 @@ function renderStatistics() {
   list.forEach(function (t) {
     var field = FIELD[String(t.type).toLowerCase()];
     if (!field) return;
-    var b = index[bucketKeyFor(new Date(t.date), group)];
+    var b = index[bucketKeyFor(txDate(t.date), group)];
     if (!b) return;
     b[field] += t.amount || 0;
+  });
+  buckets.forEach(function (b) {
+    b.out = b.expense + b.debt;
   });
   drawFlow(buckets, group, from.getFullYear() !== to.getFullYear(), series);
 
@@ -1948,6 +2023,109 @@ function onStatChange() {
   playStats();
 }
 
+function paintResets() {
+  var txDirty = txPreset !== "month" || $("fType").value !== "all" || $("fAccount").value !== "all" || $("fCategory").value !== "all";
+  $("fResetRow").classList.toggle("hidden", !txDirty);
+  var defaultGroup = stat.preset === "year" || stat.preset === "all" ? "month" : "day";
+  var statDirty = stat.preset !== "month" || stat.group !== defaultGroup || $("sType").value !== "all" || $("sAccount").value !== "all" || $("sCategory").value !== "all";
+  $("sResetRow").classList.toggle("hidden", !statDirty);
+}
+
+function resetTxFilters() {
+  $("fType").value = "all";
+  $("fAccount").value = "all";
+  $("fCategory").value = "all";
+  applyPreset("month");
+}
+
+function resetStatFilters() {
+  $("sType").value = "all";
+  $("sAccount").value = "all";
+  $("sCategory").value = "all";
+  applyStatPreset("month");
+  playStats();
+}
+
+function ordinal(n) {
+  var v = n % 100;
+  if (v >= 11 && v <= 13) return n + "th";
+  var last = n % 10;
+  if (last === 1) return n + "st";
+  if (last === 2) return n + "nd";
+  if (last === 3) return n + "rd";
+  return n + "th";
+}
+
+function subRowHtml(r, now, today, paused) {
+  var monthKey = now.getFullYear() + "-" + pad(now.getMonth() + 1);
+  var sub = "Every month on the " + ordinal(r.day);
+  if (r.account) sub += " · " + r.account;
+  if (r.category && r.category !== "N/A") sub += " · " + r.category;
+  var badge = "";
+  if (!paused) {
+    var date = nextDue(r, now);
+    var days = Math.round((date - today) / 86400000);
+    var label = days === 0 ? "Today" : days === 1 ? "Tomorrow" : "In " + days + " days";
+    sub += " · Next " + date.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + " (" + label + ")";
+    if (r.lastLogged === monthKey) badge = '<span class="badge">Charged this month</span>';
+  }
+  return '<div class="row"><div class="left"><div class="name">' + esc(r.name) + badge + '</div><div class="muted small">' + esc(sub) + '</div></div><span class="amount">' + money(r.amount) + "</span></div>";
+}
+
+function renderSubs() {
+  if (!state) return;
+  var now = new Date();
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var valid = (state.recurring || []).filter(function (r) {
+    return r.name && r.day >= 1 && r.day <= 31 && r.amount > 0;
+  }).sort(function (a, b) {
+    return a.day - b.day;
+  });
+  var active = valid.filter(function (r) {
+    return String(r.active).toLowerCase() === "yes";
+  });
+  var paused = valid.filter(function (r) {
+    return String(r.active).toLowerCase() !== "yes";
+  });
+
+  var monthly = active.reduce(function (sum, r) {
+    return sum + r.amount;
+  }, 0);
+  setMoney("subMonthly", monthly);
+  setMoney("subYearly", monthly * 12);
+  $("subCount").textContent = String(active.length);
+
+  var next = null;
+  active.forEach(function (r) {
+    var d = nextDue(r, now);
+    if (!next || d < next.date) next = { date: d, name: r.name };
+  });
+  $("subNext").textContent = next ? next.date.toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "–";
+  $("subNextName").textContent = next ? next.name : "";
+
+  $("subList").innerHTML = active.map(function (r) {
+    return subRowHtml(r, now, today, false);
+  }).join("") || '<p class="muted">No active subscriptions.</p>';
+
+  $("subPausedCard").classList.toggle("hidden", !paused.length);
+  $("subPaused").innerHTML = paused.map(function (r) {
+    return subRowHtml(r, now, today, true);
+  }).join("");
+}
+
+function showBudTab(name) {
+  budTab = name;
+  $("bud-budget").classList.toggle("hidden", name !== "budget");
+  $("bud-subs").classList.toggle("hidden", name !== "subs");
+  document.querySelectorAll("#budSeg button").forEach(function (b) {
+    b.classList.toggle("active", b.dataset.bud === name);
+  });
+  if (state) {
+    if (name === "subs") renderSubs();
+    playEnter("budget");
+  }
+}
+
 function renderBudget() {
   if (!state) return;
 
@@ -1971,7 +2149,7 @@ function renderBudget() {
   var spentToday = {};
   (state.transactions || []).forEach(function (t) {
     if (String(t.type).toLowerCase() !== "expense") return;
-    var d = new Date(t.date);
+    var d = txDate(t.date);
     if (isNaN(d.getTime()) || d < monthStart || d > monthEnd) return;
     var name = t.category && t.category !== "N/A" ? t.category : "Uncategorized";
     spent[name] = (spent[name] || 0) + (t.amount || 0);
@@ -2560,6 +2738,20 @@ $("lockTopBtn").addEventListener("click", function () {
 });
 
 $("pairBtn").addEventListener("click", createPairCode);
+
+$("fReset").addEventListener("click", resetTxFilters);
+$("sReset").addEventListener("click", resetStatFilters);
+
+document.querySelectorAll("#budSeg button").forEach(function (b) {
+  b.addEventListener("click", function () {
+    showBudTab(b.dataset.bud);
+  });
+});
+
+$("upViewAll").addEventListener("click", function () {
+  showView("budget");
+  showBudTab("subs");
+});
 
 $("deviceList").addEventListener("click", async function (e) {
   var btn = e.target.closest("[data-remove]");
